@@ -1,12 +1,12 @@
-import { CommonModule } from '@angular/common';
+import { ChartSizeDirective } from '../shared/chart-size.directive';
 import { Component, OnInit } from '@angular/core';
 import { LegendPosition, NgxChartsModule } from '@swimlane/ngx-charts';
 import { IrisService } from '../services/iris.service';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { catchError, debounceTime, distinctUntilChanged, from, map, Observable, of, Subject, Subscription, switchMap, tap } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, from, of, Subscription, switchMap } from 'rxjs';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatChipListbox, MatChipOption, MatChipsModule } from '@angular/material/chips';
+import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatOptionModule } from '@angular/material/core';
@@ -18,17 +18,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 @Component({
   selector: 'app-contratante-charts',
   standalone: true,
-  imports: [CommonModule, NgxChartsModule, ReactiveFormsModule,MatFormFieldModule,
-    MatInputModule,
-    MatChipsModule,
-    MatIconModule,
-    MatAutocompleteModule,
-    MatOptionModule,
-    MatChipListbox,
-    MatChipOption,
-    MatButtonModule,
-    MatSelectModule,
-    MatProgressSpinnerModule],
+  imports: [ChartSizeDirective, NgxChartsModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatChipsModule, MatIconModule, MatAutocompleteModule, MatOptionModule, MatButtonModule, MatSelectModule, MatProgressSpinnerModule],
   templateUrl: './contratante-charts.component.html',
   styleUrl: './contratante-charts.component.scss'
 })
@@ -51,7 +41,7 @@ export class ContratanteChartsComponent implements OnInit{
 
   cargando = true;
 
-  legendPosition: LegendPosition = LegendPosition.Right
+  legendPosition: LegendPosition = LegendPosition.Below
 
   lineChartData = [];
 

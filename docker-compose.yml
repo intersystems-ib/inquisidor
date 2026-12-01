@@ -13,7 +13,7 @@ services:
     - ./iris/shared:/iris-shared
     environment:
     - ISC_DATA_DIRECTORY=/iris-shared/durable
-    command: --check-caps false --ISCAgent false
+    command: --check-caps false --ISCAgent false --key /iris-shared/iris.key
 
   # web gateway container
   webgateway:

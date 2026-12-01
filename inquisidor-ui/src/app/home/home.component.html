@@ -1,39 +1,59 @@
 <mat-sidenav-container class="sidenav-container">
-    <mat-sidenav #sidenav mode="side" [opened]="opened" class="custom-sidenav">
-        <mat-nav-list>
-            <mat-list-item (click)="show = ''; toggleSidenav(sidenav)"><span class="sidenav-link">Inicio</span></mat-list-item>
-            <mat-divider></mat-divider>
-            <mat-list-item (click)="show = 'main-published'; toggleSidenav(sidenav)"><span class="sidenav-link">Publicadas</span></mat-list-item>
-            <mat-divider></mat-divider>
-            <mat-list-item (click)="show = 'main-list'; toggleSidenav(sidenav)"><span class="sidenav-link">Adjudicadas</span></mat-list-item>
-            <mat-divider></mat-divider>
-            <mat-list-item (click)="show = 'main-charts'; toggleSidenav(sidenav)"><span class="sidenav-link">Ganadores</span></mat-list-item>
-            <mat-divider></mat-divider>
-            <mat-list-item (click)="show = 'contratante-charts'; toggleSidenav(sidenav)"><span class="sidenav-link">Contratantes</span></mat-list-item>
-            <mat-divider></mat-divider>
-            <mat-list-item (click)="show = 'contratante-charts'; logout()"><span class="sidenav-link">Salir</span></mat-list-item>
-        
-        </mat-nav-list>
-    </mat-sidenav>
+  <mat-sidenav id="navigation" [mode]="isMobile() ? 'over' : 'side'" [(opened)]="opened" [fixedInViewport]="isMobile()" class="custom-sidenav">
+    <mat-nav-list aria-label="Navegación principal">
+      <button mat-list-item type="button" (click)="updateShow('')"><span class="sidenav-link">Inicio</span></button>
+      <mat-divider></mat-divider>
+      <button mat-list-item type="button" (click)="updateShow('main-published')"><span class="sidenav-link">Publicadas</span></button>
+      <mat-divider></mat-divider>
+      <button mat-list-item type="button" (click)="updateShow('main-list')"><span class="sidenav-link">Adjudicadas</span></button>
+      <mat-divider></mat-divider>
+      <button mat-list-item type="button" (click)="updateShow('main-charts')"><span class="sidenav-link">Ganadores</span></button>
+      <mat-divider></mat-divider>
+      <button mat-list-item type="button" (click)="updateShow('contratante-charts')"><span class="sidenav-link">Contratantes</span></button>
+      <mat-divider></mat-divider>
+      <button mat-list-item type="button" (click)="logout()"><span class="sidenav-link">Salir</span></button>
 
-    <mat-sidenav-content>
-        <mat-toolbar class="custom-toolbar">
-        <button mat-icon-button (click)="toggleSidenav(sidenav)">
-            <mat-icon class="white-icon">menu</mat-icon>
-        </button>
-        <span class="ms-3" *ngIf="show === ''">Inquisidor de licitación pública</span>
-        <span class="ms-3" *ngIf="show === 'contratante-charts'">Análisis de licitadores</span>
-        <span class="ms-3" *ngIf="show === 'main-charts'">Análisis de adjudicatarios</span>
-        <span class="ms-3" *ngIf="show === 'main-list'">Licitaciones adjudicadas</span>
-        <span class="ms-3" *ngIf="show === 'main-published'">Licitaciones publicadas</span>
-        </mat-toolbar>
+    </mat-nav-list>
+  </mat-sidenav>
 
-        <div class="main-content">            
-            <app-main-published *ngIf="show === 'main-published'"></app-main-published>
-            <app-main-list *ngIf="show === 'main-list'"></app-main-list>
-            <app-main-charts *ngIf="show === 'main-charts'"></app-main-charts>
-            <app-contratante-charts *ngIf="show === 'contratante-charts'"></app-contratante-charts>
-            <app-main-dashboard *ngIf="show === ''" (selectionEvent)="updateShow($event)"></app-main-dashboard>
-        </div>
-    </mat-sidenav-content>
+  <mat-sidenav-content>
+    <mat-toolbar class="custom-toolbar">
+      <button mat-icon-button type="button" (click)="toggleSidenav()" aria-label="Abrir o cerrar menú" aria-controls="navigation" [attr.aria-expanded]="opened">
+        <mat-icon class="white-icon">menu</mat-icon>
+      </button>
+      @if (show === '') {
+        <span class="ms-3">Inquisidor de licitación pública</span>
+      }
+      @if (show === 'contratante-charts') {
+        <span class="ms-3">Análisis de licitadores</span>
+      }
+      @if (show === 'main-charts') {
+        <span class="ms-3">Análisis de adjudicatarios</span>
+      }
+      @if (show === 'main-list') {
+        <span class="ms-3">Licitaciones adjudicadas</span>
+      }
+      @if (show === 'main-published') {
+        <span class="ms-3">Licitaciones publicadas</span>
+      }
+    </mat-toolbar>
+
+    <main class="main-content">
+      @if (show === 'main-published') {
+        <app-main-published></app-main-published>
+      }
+      @if (show === 'main-list') {
+        <app-main-list></app-main-list>
+      }
+      @if (show === 'main-charts') {
+        <app-main-charts></app-main-charts>
+      }
+      @if (show === 'contratante-charts') {
+        <app-contratante-charts></app-contratante-charts>
+      }
+      @if (show === '') {
+        <app-main-dashboard (selectionEvent)="updateShow($event)"></app-main-dashboard>
+      }
+    </main>
+  </mat-sidenav-content>
 </mat-sidenav-container>

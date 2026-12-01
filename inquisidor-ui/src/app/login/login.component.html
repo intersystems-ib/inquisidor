@@ -1,32 +1,39 @@
 <div class="welcome-title">
   <h1>¡Bienvenido al Inquisidor!</h1>
   <p class="subtitle">Aplicación para el análisis de licitaciones públicas adjudicadas desde que existen registros.</p>
-</div> 
+</div>
 <div class="login-wrapper">
-    <mat-card class="login-card">
-      <h2 class="mat-title text-center mb-4">Iniciar sesión</h2>
+  <mat-card class="login-card">
+    <h2 class="mat-title text-center mb-4">Iniciar sesión</h2>
 
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Usuario</mat-label>
-          <input matInput formControlName="username" />
-          <mat-error *ngIf="submitted && loginForm.controls['username'].invalid">
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Usuario</mat-label>
+        <input matInput formControlName="username" autocomplete="username" />
+        @if (submitted && loginForm.controls['username'].invalid) {
+          <mat-error>
             El usuario es obligatorio
           </mat-error>
-        </mat-form-field>
+        }
+      </mat-form-field>
 
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Contraseña</mat-label>
-          <input matInput [type]="hide ? 'password' : 'text'" formControlName="password" />
-          <button mat-icon-button matSuffix (click)="hide = !hide" [attr.aria-label]="'Toggle password visibility'" type="button">
-            <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
-          </button>
-          <mat-error *ngIf="submitted && loginForm.controls['password'].invalid">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Contraseña</mat-label>
+        <input matInput [type]="hide ? 'password' : 'text'" formControlName="password" autocomplete="current-password" />
+        <button mat-icon-button matSuffix (click)="hide = !hide" [attr.aria-label]="hide ? 'Mostrar contraseña' : 'Ocultar contraseña'" type="button">
+          <mat-icon>{{ hide ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        @if (submitted && loginForm.controls['password'].invalid) {
+          <mat-error>
             La contraseña es obligatoria
           </mat-error>
-        </mat-form-field>
+        }
+      </mat-form-field>
 
-        <button mat-raised-button color="primary" class="full-width" type="submit">Acceder</button>
-      </form>
-    </mat-card>
-  </div>
+      @if (errorMessage) {
+        <p class="login-error" role="alert">{{ errorMessage }}</p>
+      }
+      <button mat-raised-button color="primary" class="full-width" type="submit" [disabled]="submitting">{{ submitting ? 'Accediendo…' : 'Acceder' }}</button>
+    </form>
+  </mat-card>
+</div>

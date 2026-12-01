@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { finalize } from 'rxjs';
+
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -15,13 +17,7 @@ import { StorageService } from '../services/storage.service';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule,
-    ReactiveFormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatCardModule,
-    MatIconModule],
+  imports: [ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatCardModule, MatIconModule],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss'
 })
@@ -30,6 +26,8 @@ export class LoginComponent {
   submitted = false;
   isLoggedIn = false;
   hide = true;
+  submitting = false;
+  errorMessage = '';
 
   constructor(private fb: FormBuilder,
     private authService: AuthService,
@@ -51,15 +49,21 @@ export class LoginComponent {
 
   onSubmit() {
     this.submitted = true;
-    if (this.loginForm.valid) {
+    this.errorMessage = '';
+    if (this.loginForm.valid && !this.submitting) {
+      this.submitting = true;
       const { username, password } = this.loginForm.value;
-      console.log('Login válido:', username, password);
-      this.authService.login(username, password).subscribe({
+      this.authService.login(username, password).pipe(
+        finalize(() => this.submitting = false)
+      ).subscribe({
         next: data => {
           this.storageService.save(data.access_token, data.exp)
           this.router.navigate(['home']);
         },
-        error: err => {
+        error: (error: HttpErrorResponse) => {
+          this.errorMessage = error.status === 401 || error.status === 403
+            ? 'El usuario o la contraseña no son correctos.'
+            : 'No se puede iniciar sesión en este momento. Inténtalo de nuevo más tarde.';
         }
       });
     }

@@ -8,13 +8,12 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatTableDataSource } from '@angular/material/table';
 import { IrisService } from '../services/iris.service';
 import { catchError, debounceTime, distinctUntilChanged, from, of, Subscription, switchMap } from 'rxjs';
 import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
-import { MatChipListbox, MatChipOption, MatChipsModule } from '@angular/material/chips';
+import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -34,17 +33,14 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
     MatCardModule,
     MatButtonModule,
     MatIconModule,
-    MatToolbarModule,
     MatChipsModule,
-    MatChipListbox,
-    MatChipOption,
     MatCheckboxModule,
     MatProgressSpinnerModule
   ],
   templateUrl: './main-list.component.html',
   styleUrl: './main-list.component.scss'
 })
-export class MainListComponent implements OnInit{
+export class MainListComponent implements OnInit, AfterViewInit{
 
   formulario: FormGroup;
   empresaSearch = new FormControl('');

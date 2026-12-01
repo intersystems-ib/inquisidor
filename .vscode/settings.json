@@ -1,6 +1,6 @@
 {
     "objectscript.conn": {
-        "server": "webgateway",
+        "server": "docker-local",
         "ns": "INQUISIDOR",
         "active": false
     }

@@ -17,3 +17,7 @@ html {
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+*, *::before, *::after { box-sizing: border-box; }
+img { max-width: 100%; }
+app-root { display: block; min-height: 100%; }

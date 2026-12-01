@@ -1,11 +1,12 @@
-FROM node:slim AS builder
+FROM node:22-bookworm-slim AS builder
 
 USER root
 WORKDIR /app
-COPY /inquisidor-ui .
+COPY inquisidor-ui/package.json inquisidor-ui/package-lock.json ./
 
-RUN npm install
-RUN node node_modules/@angular/cli/bin/ng build --configuration production
+RUN npm ci
+COPY inquisidor-ui/ ./
+RUN npm run build
 
 FROM nginx
 COPY --from=builder ./app/dist/inquisidor-ui/browser/ /usr/share/nginx/html

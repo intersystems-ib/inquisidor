@@ -1,27 +1,104 @@
-# InquisidorUi
+# Inquisidor UI
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.1.3.
+Frontal Angular 21 con Angular Material y ngx-charts para consultar y analizar
+licitaciones almacenadas en InterSystems IRIS.
 
-## Development server
+## Requisitos e instalación
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+Usar Node.js 22 (22.14 o posterior dentro de la rama 22) y npm 10 u 11.
+Desde esta carpeta:
 
-## Code scaffolding
+```sh
+npm ci
+```
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+El fichero `package-lock.json` fija las versiones de la instalación. Debe
+actualizarse junto con `package.json` cuando se cambien dependencias.
 
-## Build
+## Desarrollo local
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+```sh
+npm start
+```
 
-## Running unit tests
+Abrir http://localhost:4200. La configuración activa es `angular.json`.
+El proxy de desarrollo (`proxy.config.json`) envía las peticiones `/api` al
+Web Gateway en https://localhost:8443. Para usar datos reales deben estar
+levantados IRIS y el Web Gateway; desde la raíz del repositorio:
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+```sh
+docker compose up -d iris webgateway
+```
 
-## Running end-to-end tests
+Las URL de los servicios se mantienen relativas a la aplicación. En producción,
+Nginx sirve el frontal y reenvía `/api/` a `https://webgateway` dentro de la red
+de Docker Compose. No es necesario añadir CORS ni direcciones de IRIS al código
+Angular.
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+## Comprobaciones
 
-## Further help
+```sh
+npm run typecheck
+npm run test:ci
+npm run build
+npm audit
+```
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Las pruebas usan Karma/Jasmine y Chrome sin interfaz. Requieren Chrome instalado;
+si no se encuentra automáticamente, definir `CHROME_BIN` con la ruta del ejecutable.
+Las peticiones HTTP de las pruebas se simulan: no requieren una instancia de IRIS
+y no sustituyen una prueba de integración con el servidor real.
+
+`npm test` permite ejecutar las pruebas en modo interactivo.
+La comprobación de tipos impide introducir importaciones y parámetros sin uso.
+
+## Construcción y despliegue
+
+`npm run build` genera la versión de producción en
+`dist/inquisidor-ui/browser/`.
+
+Para reconstruir únicamente el frontal desde la raíz del repositorio:
+
+```sh
+docker compose build angular
+docker compose up -d angular
+```
+
+El Dockerfile instala mediante `npm ci` sobre Node 22 y copia el resultado a
+Nginx. `Dockerfile.dockerignore` excluye del contexto de construcción los módulos,
+cachés y resultados locales, así como los demás servicios del repositorio.
+Según `docker-compose.yml`, el frontal HTTPS está disponible en https://localhost
+y el Web Gateway en https://localhost:8443.
+
+## Dependencias
+
+- Angular y Material se actualizan conjuntamente mediante las migraciones oficiales.
+- ngx-charts utiliza una versión estable compatible con Angular 21.
+- `@angular/platform-browser-dynamic` se conserva porque ngx-charts lo declara
+  como dependencia par, aunque la aplicación arranca con `bootstrapApplication`.
+- Se han retirado ApexCharts y ng-select: no había referencias en el frontal.
+- El constructor `@angular/build` sustituye a `@angular-devkit/build-angular`,
+  incluyendo las pruebas Karma, para retirar las herramientas basadas en Webpack.
+
+La auditoría de producción (`npm audit --omit=dev`) del 1 de diciembre de 2026
+no detecta vulnerabilidades. La auditoría completa conserva 10 avisos moderados en
+dependencias transitivas de desarrollo de Angular CLI (`glob` y `minimatch` y su
+cadena de dependencias). `npm audit fix` no los resuelve con versiones compatibles;
+no se ha aplicado `--force`, que propone retroceder Angular CLI a la versión 18.
+Este pendiente debe revisarse con las próximas actualizaciones del CLI.
+
+## Adaptación responsive
+
+La navegación pasa de lateral a superpuesta por debajo de 960 px y se cierra al
+seleccionar una sección. Los formularios y las tarjetas utilizan rejillas fluidas.
+Las tablas conservan todas las columnas dentro de una región con desplazamiento
+horizontal propio, accesible con teclado, sin ensanchar la página.
+
+Los estilos compartidos de formularios, resultados y gráficos están en
+`src/app/shared/styles/_layout.scss`. La directiva `ChartSizeDirective` observa el
+contenedor de cada gráfico y actualiza sus dimensiones también al mover el menú;
+`legendHeight` reserva espacio para las leyendas inferiores.
+
+La primera revisión visual cubre 320, 768 y 1440 px, con datos ficticios para
+comprobar títulos y nombres largos sin depender del contenido de IRIS. La
+validación con datos reales requiere que el backend disponga de una licencia válida.

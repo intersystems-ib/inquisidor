@@ -1,0 +1,10 @@
+**
+!inquisidor-ui/
+!inquisidor-ui/**
+inquisidor-ui/node_modules/
+inquisidor-ui/.angular/
+inquisidor-ui/dist/
+inquisidor-ui/out-tsc/
+inquisidor-ui/coverage/
+inquisidor-ui/.vscode/
+inquisidor-ui/*.log
