@@ -5,7 +5,14 @@
 .cards-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.5rem; }
 .card-option { min-width: 0; text-align: center; cursor: pointer; overflow: hidden; }
 .card-option:focus-visible { outline: 3px solid #1976d2; outline-offset: 3px; }
-.card-option img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.card-option img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: contain;
+  object-position: center;
+  background-color: #fff;
+}
 mat-card-title { font-weight: 600; font-size: 1.2rem; line-height: 1.4; padding: 1rem 1rem 0; }
 mat-card-content p { color: #444; line-height: 1.5; }
 .title-chart { display: block; margin: 2rem 0 1rem; font-weight: 600; text-align: center; line-height: 1.5; }
