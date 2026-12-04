@@ -1,0 +1,88 @@
+<section class="results" [attr.aria-label]="title()">
+  <header class="results-heading">
+    <h2>Resultados <span>{{ rows().length }}</span></h2>
+    <p aria-live="polite">{{ rows().length }} {{ rows().length === 1 ? 'licitación encontrada' : 'licitaciones encontradas' }}</p>
+  </header>
+
+  @if (rows().length > 0) {
+    <label class="mobile-sort">Ordenar resultados
+      <select #mobileOrder [value]="sortValue()" (change)="sortFromSelect(mobileOrder.value)">
+        <option value="">Orden original</option>
+        @for (option of sortOptions(); track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </label>
+    <ol class="mobile-results">
+      @for (item of visibleRows(); track item) {
+        <li>
+          <article class="tender-card">
+            <h3><a [href]="item.URL" target="_blank" rel="noopener noreferrer">{{ item.titulo }}</a></h3>
+            <p class="amount"><span>Importe</span><strong>{{ item.importe | currency:'EUR' }}</strong></p>
+            <dl>
+              <div class="wide"><dt>Contratante</dt><dd>{{ item.contratante || '—' }}</dd></div>
+              @if (kind() === 'awarded') {
+                <div class="wide"><dt>Adjudicatario</dt><dd>{{ item.ganador || '—' }}</dd></div>
+                <div><dt>Adjudicación</dt><dd>{{ (item.fecha | date:'dd/MM/yyyy') || '—' }}</dd></div>
+                <div><dt>Diferencia</dt><dd [class.up]="(item.diferencia ?? 0) > 0" [class.down]="(item.diferencia ?? 0) < 0">{{ item.diferencia == null ? '—' : (item.diferencia | number:'1.0-2') + ' %' }}</dd></div>
+              } @else {
+                <div><dt>Publicado</dt><dd>{{ (item.actualizado | date:'dd/MM/yyyy') || '—' }}</dd></div>
+                <div><dt>Fecha límite</dt><dd>{{ (item.fechalimite | date:'dd/MM/yyyy') || '—' }}</dd></div>
+              }
+              <div><dt>Similitud</dt><dd>{{ item.similitud | number:'1.0-3' }}</dd></div>
+            </dl>
+            <a class="open-tender" [href]="item.URL" [attr.aria-label]="'Ver licitación: ' + item.titulo + ' (se abre en otra pestaña)'" target="_blank" rel="noopener noreferrer">Ver licitación <span aria-hidden="true">↗</span></a>
+          </article>
+        </li>
+      }
+    </ol>
+  } @else {
+    <p class="empty-state" role="status">{{ searched() ? 'No se han encontrado licitaciones con estos filtros.' : 'Realiza una búsqueda para ver las licitaciones.' }}</p>
+  }
+
+  <div class="desktop-results" [hidden]="rows().length === 0">
+    <div class="table-scroll" role="region" [attr.aria-label]="title()" tabindex="0">
+      <table mat-table [dataSource]="visibleRows()" matSort [matSortActive]="sort().active" [matSortDirection]="sort().direction" (matSortChange)="changeSort($event)">
+        <ng-container matColumnDef="titulo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Título</th>
+          <td mat-cell *matCellDef="let item"><a [href]="item.URL" target="_blank" rel="noopener noreferrer">{{ item.titulo }}</a></td>
+        </ng-container>
+        <ng-container matColumnDef="contratante">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Contratante</th>
+          <td mat-cell *matCellDef="let item">{{ item.contratante }}</td>
+        </ng-container>
+        <ng-container matColumnDef="actualizado">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Publicado</th>
+          <td mat-cell *matCellDef="let item">{{ item.actualizado | date:'dd/MM/yyyy' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="fechalimite">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Fecha límite</th>
+          <td mat-cell *matCellDef="let item">{{ item.fechalimite | date:'dd/MM/yyyy' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Adjudicación</th>
+          <td mat-cell *matCellDef="let item">{{ item.fecha | date:'dd/MM/yyyy' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="ganador">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Adjudicatario</th>
+          <td mat-cell *matCellDef="let item">{{ item.ganador || '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="importe">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Importe</th>
+          <td mat-cell *matCellDef="let item">{{ item.importe | currency:'EUR' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="similitud">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Similitud</th>
+          <td mat-cell *matCellDef="let item">{{ item.similitud | number:'1.0-3' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="diferencia">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>Diferencia</th>
+          <td mat-cell *matCellDef="let item" [class.up]="(item.diferencia ?? 0) > 0" [class.down]="(item.diferencia ?? 0) < 0">{{ item.diferencia == null ? '—' : (item.diferencia | number:'1.0-2') + ' %' }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns()"></tr>
+      </table>
+    </div>
+  </div>
+  <mat-paginator aria-label="Paginación de licitaciones" [length]="rows().length" [pageIndex]="pageIndex()" [pageSize]="pageSize()" [pageSizeOptions]="[6, 8, 10]" (page)="changePage($event)" showFirstLastButtons></mat-paginator>
+</section>

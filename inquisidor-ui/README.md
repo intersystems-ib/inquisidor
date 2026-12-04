@@ -91,10 +91,18 @@ Este pendiente debe revisarse con las próximas actualizaciones del CLI.
 
 La navegación pasa de lateral a superpuesta por debajo de 960 px y se cierra al
 seleccionar una sección. Los formularios y las tarjetas utilizan rejillas fluidas.
-Las tablas conservan todas las columnas dentro de una región con desplazamiento
-horizontal propio, accesible con teclado, sin ensanchar la página.
+Los resultados de publicadas y adjudicadas comparten `TenderResultsComponent`:
+cuando el contenedor tiene menos de 896 px, se presentan como fichas con todos
+los campos y un selector de ordenación. Con más espacio se muestra una tabla.
+Las dos vistas comparten ordenación, tamaño de página y paginación; una nueva
+búsqueda vuelve a la primera página. Las fechas e importes se muestran en español.
 
-Los estilos compartidos de formularios, resultados y gráficos están en
+Las ilustraciones del inicio utilizan un marco independiente del componente
+Material, con imágenes cuadradas de tamaño controlado y sin recorte. Las rutas
+respetan la base de la aplicación y, si un recurso falla, se muestra un icono de
+respaldo manteniendo el nombre y la acción del botón.
+
+Los estilos compartidos de formularios y gráficos están en
 `src/app/shared/styles/_layout.scss`. La directiva `ChartSizeDirective` observa el
 contenedor de cada gráfico y actualiza sus dimensiones también al mover el menú;
 `legendHeight` reserva espacio para las leyendas inferiores.

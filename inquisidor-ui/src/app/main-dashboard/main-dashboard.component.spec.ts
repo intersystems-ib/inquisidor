@@ -33,4 +33,17 @@ describe('MainDashboardComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('keeps a navigation card usable if its illustration fails to load', () => {
+    spyOn(component.selectionEvent, 'emit');
+    const image = fixture.nativeElement.querySelector('.card-illustration img') as HTMLImageElement;
+    image.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    const card = fixture.nativeElement.querySelector('.card-option') as HTMLElement;
+    expect(card.querySelector('img')).toBeNull();
+    expect(card.querySelector('mat-icon')).not.toBeNull();
+    expect(card.getAttribute('aria-label')).toBe('Buscar licitación');
+    card.click();
+    expect(component.selectionEvent.emit).toHaveBeenCalledOnceWith('main-published');
+  });
 });

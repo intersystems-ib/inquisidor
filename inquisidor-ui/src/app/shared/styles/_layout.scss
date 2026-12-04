@@ -16,30 +16,13 @@
   mat-form-field, .full-width { width: 100%; min-width: 0; }
   mat-chip-listbox { max-width: 100%; }
   mat-chip-option { max-width: calc(100% - .5rem); }
+  .contratante { background-color: #ffd740; }
+  .cpv { background-color: #94fca2; }
   .mat-label { font-weight: 500; }
   .error { color: #b3261e; font-size: .875rem; }
   .formulario > button[type='submit'] { justify-self: start; min-width: 8rem; }
   @media (max-width: 599px) {
     .formulario > button[type='submit'] { width: 100%; }
-  }
-}
-
-@mixin results {
-  .results-card { min-width: 0; padding: .75rem; }
-  .table-scroll { width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
-  .table-scroll:focus-visible { outline: 2px solid #1976d2; outline-offset: -2px; }
-  table { width: 100%; min-width: 56rem; }
-  th, td { padding: .75rem; }
-  .mat-column-titulo { min-width: 16rem; max-width: 28rem; overflow-wrap: anywhere; }
-  .mat-column-contratante, .mat-column-ganador { max-width: 18rem; overflow-wrap: anywhere; }
-  .table-hint { display: none; }
-  .contratante { background-color: #ffd740; }
-  .cpv { background-color: #94fca2; }
-  .up { font-weight: bold; color: #b3261e; }
-  .down { font-weight: bold; color: #237b36; }
-  .equal { font-weight: bold; color: #1a3665; }
-  @media (max-width: 959px) {
-    .table-hint { display: block; margin: 0 0 .75rem; font-size: .875rem; color: #444; }
   }
 }
 

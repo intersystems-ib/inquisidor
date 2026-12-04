@@ -1,15 +1,12 @@
-import { Component, ViewChild, AfterViewInit, OnInit } from '@angular/core';
+import { TenderResultsComponent } from '../shared/tender-results/tender-results.component';
+import { TenderResult } from '../shared/tender-results/tender-result';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatTableModule } from '@angular/material/table';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
-import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { MatTableDataSource } from '@angular/material/table';
 import { IrisService } from '../services/iris.service';
 import { catchError, debounceTime, distinctUntilChanged, from, of, Subscription, switchMap } from 'rxjs';
 import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
@@ -22,15 +19,12 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
   selector: 'app-main-list',
   standalone: true,
   imports: [
+    TenderResultsComponent,
     ReactiveFormsModule,
     CommonModule,
-    MatTableModule,
-    MatPaginatorModule,
-    MatSortModule,
     MatInputModule,
     MatFormFieldModule,
     MatAutocompleteModule,
-    MatCardModule,
     MatButtonModule,
     MatIconModule,
     MatChipsModule,
@@ -40,7 +34,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
   templateUrl: './main-list.component.html',
   styleUrl: './main-list.component.scss'
 })
-export class MainListComponent implements OnInit, AfterViewInit{
+export class MainListComponent implements OnInit{
 
   formulario: FormGroup;
   empresaSearch = new FormControl('');
@@ -59,9 +53,7 @@ export class MainListComponent implements OnInit, AfterViewInit{
 
   resultadosCPV: { Code: string; Description: string }[] = [];
 
-  columnas: string[] = ['titulo', 'contratante', 'fecha', 'ganador', 'importe', 'similitud', 'diferencia'];
-  datos: Array<any> = [];
-  dataSource = new MatTableDataSource(this.datos);
+  datos: TenderResult[] = [];
 
   private searchSub: Subscription;
   private searchContratanteSub: Subscription;
@@ -69,8 +61,6 @@ export class MainListComponent implements OnInit, AfterViewInit{
 
   cargando = true;
 
-  @ViewChild(MatPaginator) paginator!: MatPaginator;
-  @ViewChild(MatSort) sort!: MatSort;
 
   constructor(private irisService: IrisService,
     private fb: FormBuilder,
@@ -137,18 +127,12 @@ export class MainListComponent implements OnInit, AfterViewInit{
     this.cargando = false;
   }
 
-  ngAfterViewInit() {
-    this.dataSource.sort = this.sort;
-  }
 
   filterList(filter: any) {
     this.cargando = true;
     this.irisService.getTenders(filter).subscribe({
       next: res => {  
         this.datos = res;
-        this.dataSource = new MatTableDataSource(this.datos);
-        this.dataSource.paginator = this.paginator;
-        this.dataSource.sort = this.sort;
       },
       error: err => {
         console.error(JSON.stringify(err));

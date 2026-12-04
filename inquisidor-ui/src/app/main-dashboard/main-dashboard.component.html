@@ -2,34 +2,21 @@
   <div class="dashboard-grid">
     <div class="section welcome-container">
       <div class="cards-container">
-        <mat-card class="card-option" role="button" tabindex="0" (click)="optionSelected('main-published')" (keydown.enter)="optionSelected('main-published')" (keydown.space)="$event.preventDefault(); optionSelected('main-published')">
-          <img mat-card-image src="/publicado.jpg" alt="Buscar licitación">
-          <mat-card-title>Buscar licitación</mat-card-title>
-          <mat-card-content>
-            <p>Búsqueda detallada de licitaciones publicadas</p>
-          </mat-card-content>
-        </mat-card>
-        <mat-card class="card-option" role="button" tabindex="0" (click)="optionSelected('main-list')" (keydown.enter)="optionSelected('main-list')" (keydown.space)="$event.preventDefault(); optionSelected('main-list')">
-          <img mat-card-image src="/licitaciones.jpg" alt="Crear Licitación">
-          <mat-card-title>Buscar adjudicación</mat-card-title>
-          <mat-card-content>
-            <p>Búsqueda detallada de licitaciones adjudicadas</p>
-          </mat-card-content>
-        </mat-card>
-        <mat-card class="card-option" role="button" tabindex="0" (click)="optionSelected('main-charts')" (keydown.enter)="optionSelected('main-charts')" (keydown.space)="$event.preventDefault(); optionSelected('main-charts')">
-          <img mat-card-image src="/adjudicatarios.jpg" alt="Recibir Licitación">
-          <mat-card-title>Análisis de adjudicatarios</mat-card-title>
-          <mat-card-content>
-            <p>Análisis comparativo de empresas adjudicatarias.</p>
-          </mat-card-content>
-        </mat-card>
-        <mat-card class="card-option" role="button" tabindex="0" (click)="optionSelected('contratante-charts')" (keydown.enter)="optionSelected('contratante-charts')" (keydown.space)="$event.preventDefault(); optionSelected('contratante-charts')">
-          <img mat-card-image src="/licitadores.jpg" alt="Entregar Licitación">
-          <mat-card-title>Análisis de licitadores</mat-card-title>
-          <mat-card-content>
-            <p>Análisis comparativo de organismos licitadores.</p>
-          </mat-card-content>
-        </mat-card>
+        @for (item of navigationItems; track item.id) {
+          <mat-card class="card-option" role="button" tabindex="0" [attr.aria-label]="item.title" (click)="optionSelected(item.id)" (keydown.enter)="optionSelected(item.id)" (keydown.space)="$event.preventDefault(); optionSelected(item.id)">
+            <div class="card-illustration" aria-hidden="true">
+              @if (failedImages().has(item.id)) {
+                <mat-icon>{{ item.icon }}</mat-icon>
+              } @else {
+                <img [src]="item.image" alt="" width="1024" height="1024" decoding="async" (error)="imageFailed(item.id)">
+              }
+            </div>
+            <div class="card-copy">
+              <mat-card-title>{{ item.title }}</mat-card-title>
+              <p>{{ item.description }}</p>
+            </div>
+          </mat-card>
+        }
       </div>
       @if (lineChartData.length>0) {
         <span class="title-chart">Importe total de licitaciones adjudicadas los últimos 10 años</span>

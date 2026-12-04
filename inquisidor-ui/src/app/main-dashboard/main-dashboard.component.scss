@@ -3,17 +3,13 @@
 :host { display: grid; gap: 1.5rem; }
 .dashboard-grid, .section { min-width: 0; }
 .cards-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.5rem; }
-.card-option { min-width: 0; text-align: center; cursor: pointer; overflow: hidden; }
+.card-option { display: flex; min-width: 0; text-align: center; cursor: pointer; overflow: hidden; }
 .card-option:focus-visible { outline: 3px solid #1976d2; outline-offset: 3px; }
-.card-option img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: contain;
-  object-position: center;
-  background-color: #fff;
-}
-mat-card-title { font-weight: 600; font-size: 1.2rem; line-height: 1.4; padding: 1rem 1rem 0; }
-mat-card-content p { color: #444; line-height: 1.5; }
+.card-illustration { display: grid; place-items: center; flex: none; height: 12rem; padding: 1rem; background: #fff; }
+.card-illustration img { display: block; width: 10rem; height: 10rem; max-width: 100%; object-fit: contain; object-position: center; }
+.card-illustration mat-icon { width: 4rem; height: 4rem; font-size: 4rem; color: #063e55; }
+.card-copy { display: flex; flex: 1; flex-direction: column; padding: 1rem; }
+mat-card-title { display: grid; align-items: center; min-height: 2.8em; font-weight: 600; font-size: 1.15rem; line-height: 1.4; }
+.card-copy p { margin: .75rem 0 0; color: #444; line-height: 1.5; }
 .title-chart { display: block; margin: 2rem 0 1rem; font-weight: 600; text-align: center; line-height: 1.5; }
 .inner-section { min-width: 0; width: 100%; height: clamp(20rem, 45vh, 28rem); }

@@ -1,0 +1,30 @@
+:host { display: block; min-width: 0; container: tenders / inline-size; }
+.results-heading { margin-bottom: 1rem; }
+h2 { display: flex; align-items: center; gap: .75rem; margin: 0; font-size: 1.25rem; }
+h2 span { border-radius: 2rem; padding: .2rem .65rem; background: #e6ecf6; color: #1a3665; font-size: .9rem; }
+.mobile-sort, .mobile-results { display: none; }
+.table-scroll { overflow-x: auto; border: 1px solid #dce1ea; border-radius: .75rem; }
+table { width: 100%; min-width: 56rem; }
+th, td { padding: .85rem; }
+.mat-column-titulo { min-width: 16rem; max-width: 28rem; overflow-wrap: anywhere; }
+.mat-column-contratante, .mat-column-ganador { max-width: 18rem; overflow-wrap: anywhere; }
+a { color: #164b8e; text-underline-offset: .2em; }
+.up { color: #ad2525; }
+.down { color: #216934; }
+.empty-state { padding: 2rem 1rem; border: 1px dashed #b6c2d5; border-radius: .75rem; text-align: center; line-height: 1.6; }
+mat-paginator { margin-top: 1rem; border-radius: .75rem; }
+@container tenders (max-width: 55.99rem) {
+  .desktop-results { display: none; }
+  .mobile-sort { display: grid; gap: .5rem; margin-bottom: 1rem; }
+  select { width: 100%; min-width: 0; min-height: 44px; padding: .65rem; border: 1px solid #9daac0; border-radius: .5rem; background: #fff; color: #1e2d45; font: inherit; font-size: 1rem; }
+  .mobile-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; list-style: none; padding: 0; margin: 0; }
+  .tender-card { height: 100%; padding: 1rem; border: 1px solid #dce1ea; border-radius: .75rem; background: #fff; }
+  h3 { font-size: 1rem; line-height: 1.55; margin: 0; overflow-wrap: anywhere; }
+  .amount { display: grid; gap: .25rem; margin: 1rem 0; padding: .75rem; border-radius: .5rem; background: #eef3fa; }
+  .amount span, dt { color: #566174; font-size: .8rem; }
+  .amount strong { font-size: 1.25rem; color: #1a3665; overflow-wrap: anywhere; }
+  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0; }
+  .wide { grid-column: 1 / -1; }
+  dd { margin: .25rem 0 0; overflow-wrap: anywhere; line-height: 1.5; font-size: .9rem; }
+  .open-tender { display: flex; justify-content: space-between; align-items: center; gap: .5rem; min-height: 44px; margin-top: 1rem; padding-top: .75rem; border-top: 1px solid #e6eaf0; }
+}
