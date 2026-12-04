@@ -31,19 +31,17 @@
     </div>
 
     <!-- Chips seleccionadas -->
-    <label class="mat-label">Empresas seleccionadas</label>
-    <mat-chip-listbox class="full-width" multiple>
+    <span class="mat-label">Empresas seleccionadas</span>
+    <ul class="selected-filters" aria-label="Empresas seleccionadas">
       @for (empresa of empresas.value; track empresa) {
-        <mat-chip-option
-          [selected]="true"
-          (removed)="removeEmpresa(empresa.NIF)">
-          {{ empresa.Name }} ({{ empresa.NIF }})
-          <button matChipRemove type="button" aria-label="Quitar filtro">
+        <li>
+          <span>{{ empresa.Name }} ({{ empresa.NIF }})</span>
+          <button mat-icon-button type="button" (click)="removeEmpresa(empresa.NIF)" [attr.aria-label]="'Quitar ' + empresa.Name">
             <mat-icon>cancel</mat-icon>
           </button>
-        </mat-chip-option>
+        </li>
       }
-    </mat-chip-listbox>
+    </ul>
     @if (empresas.invalid && empresas.touched) {
       <div class="error">
         Debes seleccionar al menos una empresa.
@@ -63,50 +61,8 @@
 
   </form>
 
-  @if (lineChartData.length>0 && pieChartData.length>0 && barChartData.length>0) {
-    <div class="dashboard-grid">
-      <!-- Gráfico de líneas: Importes anuales por empresa -->
-      <div class="section">
-        <span class="title-chart">Importes anuales por adjudicatario</span>
-        <div class="inner-section" appChartSize [legendHeight]="80" #chartSize="chartSize">
-          <ngx-charts-line-chart
-            [view]="chartSize.view() ?? [300, 320]"
-            [results]="lineChartData"
-            [legendPosition]= "legendPosition"
-            [legendTitle]="'Leyenda'"
-            [xAxis]="true"
-            [yAxis]="true"
-            [legend]="true"
-            [autoScale]="true"
-            [showXAxisLabel]="true"
-            [showYAxisLabel]="true"
-            [xAxisLabel]="'Año'"
-            [yAxisLabel]="'Importe (€)'">
-          </ngx-charts-line-chart>
-        </div>
-      </div>
-      <!-- Gráfico de barras: Importes acumulados -->
-      <div class="section">
-        <span class="title-chart">Importes acumulados por adjudicatario</span>
-        <div class="inner-section" appChartSize [legendHeight]="80" #chartSize="chartSize">
-          <ngx-charts-bar-vertical
-            [view]="chartSize.view() ?? [300, 320]"
-            [results]="barChartData"
-            [legendPosition]= "legendPosition"
-            [legendTitle]="'Leyenda'"
-            [barPadding]="24"
-            [xAxis]="true"
-            [yAxis]="true"
-            [legend]="true"
-            [showXAxisLabel]="true"
-            [showYAxisLabel]="true"
-            [xAxisLabel]="'Adjudicatario'"
-            [yAxisLabel]="'Importe (€)'"
-            [showDataLabel]="true">
-          </ngx-charts-bar-vertical>
-        </div>
-      </div>
-    </div>
+  @if (resultado !== null || lineChartData.length > 0 || barChartData.length > 0) {
+    <app-analysis-charts [annual]="lineChartData" [totals]="barChartData" entityLabel="adjudicatario"></app-analysis-charts>
   }
 
   @if (cargando) {

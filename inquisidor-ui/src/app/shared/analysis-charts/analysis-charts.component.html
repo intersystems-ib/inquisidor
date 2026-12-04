@@ -1,0 +1,56 @@
+<div class="analysis-grid">
+  <section class="panel" aria-label="Evolución anual">
+    <h2>Importes anuales por {{ entityLabel() }}</h2>
+    @if (annual().length > 0) {
+      <p class="chart-caption">Importes en euros · Evolución por año</p>
+      <div class="line-plot" appChartSize #chartSize="chartSize" role="img" aria-label="Gráfico de evolución anual. Los importes exactos están disponibles a continuación.">
+        @if (chartSize.view(); as view) {
+          <ngx-charts-line-chart
+            [view]="view" [results]="annual()" [customColors]="colors()"
+            [legend]="false" [xAxis]="true" [yAxis]="true"
+            [showXAxisLabel]="false" [showYAxisLabel]="false"
+            [rotateXAxisTicks]="false" [trimXAxisTicks]="false"
+            [yAxisTickFormatting]="formatAxis"
+            [xAxisTicks]="view[0] < 480 ? mobileTicks() : desktopTicks()"
+            [animations]="false">
+          </ngx-charts-line-chart>
+        }
+      </div>
+      <ul class="legend" aria-label="Leyenda del gráfico anual">
+        @for (item of annualLegend(); track item.name) {
+          <li><span class="swatch" [style.background]="item.color" aria-hidden="true"></span><span>{{ item.name }}</span></li>
+        }
+      </ul>
+      <details>
+        <summary>Ver importes exactos por año</summary>
+        @for (item of annual(); track item.name) {
+          <h3>{{ item.name }}</h3>
+          <dl>
+            @for (point of item.series; track point.name) {
+              <div><dt>{{ point.name }}</dt><dd>{{ point.value | currency:'EUR' }}</dd></div>
+            }
+          </dl>
+        }
+      </details>
+    } @else {
+      <p role="status">No hay datos anuales para los filtros seleccionados.</p>
+    }
+  </section>
+  <section class="panel" aria-label="Importes acumulados">
+    <h2>Importes acumulados por {{ entityLabel() }}</h2>
+    @if (totals().length > 0) {
+      <p class="chart-caption">Total de los años seleccionados · Euros</p>
+      <ul class="totals" aria-label="Comparativa de importes acumulados">
+        @for (item of totals(); track item.name) {
+          <li>
+            <span class="entity-name">{{ item.name }}</span>
+            <strong>{{ item.value | currency:'EUR' }}</strong>
+            <div class="bar-track" aria-hidden="true"><div class="bar" [style.width.%]="barWidth(item.value)" [style.background]="colorFor(item.name)"></div></div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p role="status">No hay importes acumulados para los filtros seleccionados.</p>
+    }
+  </section>
+</div>

@@ -30,7 +30,7 @@ describe('ContratanteChartsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('renders statistics returned by IRIS as line and bar charts', async () => {
+  it('renders annual and accumulated statistics returned by IRIS', async () => {
     component.getStatisticsContractors({ filtros: { anios: [2025] } });
     const request = TestBed.inject(HttpTestingController)
       .expectOne('api/inquisidor/getStatisticsContractors');
@@ -43,8 +43,8 @@ describe('ContratanteChartsComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('ngx-charts-line-chart svg')).not.toBeNull();
-    expect(element.querySelector('ngx-charts-bar-vertical svg')).not.toBeNull();
+    expect(element.querySelector('.legend')?.textContent).toContain('Entidad de prueba');
+    expect(element.querySelector('.totals')?.textContent).toContain('Entidad de prueba');
     expect(component.cargando).toBeFalse();
   });
 });

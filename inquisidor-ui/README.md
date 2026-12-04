@@ -107,6 +107,17 @@ Los estilos compartidos de formularios y gráficos están en
 contenedor de cada gráfico y actualiza sus dimensiones también al mover el menú;
 `legendHeight` reserva espacio para las leyendas inferiores.
 
+Las dos pantallas de análisis comparten `AnalysisChartsComponent`. El gráfico
+anual utiliza ejes con importes abreviados y un máximo de cuatro marcas de año
+en contenedores estrechos (ocho con más espacio). Las leyendas están fuera del
+gráfico y los nombres completos se ajustan en varias líneas. Los acumulados
+utilizan barras horizontales con el importe exacto y los mismos colores que las
+series anuales. El desplegable «Ver importes exactos por año» permite consultar
+todos los valores también mediante teclado o pantalla táctil. Los filtros
+seleccionados muestran los nombres completos y un botón para quitar cada uno.
+
 La primera revisión visual cubre 320, 768 y 1440 px, con datos ficticios para
 comprobar títulos y nombres largos sin depender del contenido de IRIS. La
 validación con datos reales requiere que el backend disponga de una licencia válida.
+La revisión de análisis incluye seis entidades con nombres largos y quince años
+de datos ficticios, además de comprobar el reajuste al abrir el menú lateral.

@@ -1,12 +1,10 @@
-import { ChartSizeDirective } from '../shared/chart-size.directive';
+import { AnalysisChartsComponent, AnnualAmount, TotalAmount } from '../shared/analysis-charts/analysis-charts.component';
 import { Component, OnInit } from '@angular/core';
-import { LegendPosition, NgxChartsModule } from '@swimlane/ngx-charts';
 import { IrisService } from '../services/iris.service';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, debounceTime, distinctUntilChanged, from, of, Subscription, switchMap } from 'rxjs';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatOptionModule } from '@angular/material/core';
@@ -18,7 +16,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 @Component({
   selector: 'app-contratante-charts',
   standalone: true,
-  imports: [ChartSizeDirective, NgxChartsModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatChipsModule, MatIconModule, MatAutocompleteModule, MatOptionModule, MatButtonModule, MatSelectModule, MatProgressSpinnerModule],
+  imports: [AnalysisChartsComponent, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatIconModule, MatAutocompleteModule, MatOptionModule, MatButtonModule, MatSelectModule, MatProgressSpinnerModule],
   templateUrl: './contratante-charts.component.html',
   styleUrl: './contratante-charts.component.scss'
 })
@@ -35,19 +33,11 @@ export class ContratanteChartsComponent implements OnInit{
 
   private searchSub: Subscription;
 
-  colorScheme = {
-    domain: ['#1976d2', '#388e3c', '#fbc02d', '#e64a19']
-  };
+cargando = true;
 
-  cargando = true;
+lineChartData: AnnualAmount[] = [];
 
-  legendPosition: LegendPosition = LegendPosition.Below
-
-  lineChartData = [];
-
-  pieChartData = [];
-
-  barChartData = [];
+barChartData: TotalAmount[] = [];
 
   constructor(private irisService: IrisService,
     private fb: FormBuilder,
@@ -115,9 +105,8 @@ export class ContratanteChartsComponent implements OnInit{
     this.cargando = true;
     this.irisService.getStatisticsContractors(filter).subscribe({
       next: res => {  
-        this.lineChartData = res.lineal;
-        this.pieChartData = res.pie;
-        this.barChartData = res.pie;
+        this.lineChartData = res.lineal ?? [];
+        this.barChartData = res.pie ?? [];
       },
       error: err => {
         console.error(JSON.stringify(err));
