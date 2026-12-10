@@ -121,3 +121,27 @@ comprobar títulos y nombres largos sin depender del contenido de IRIS. La
 validación con datos reales requiere que el backend disponga de una licencia válida.
 La revisión de análisis incluye seis entidades con nombres largos y quince años
 de datos ficticios, además de comprobar el reajuste al abrir el menú lateral.
+
+## Recuperación de errores de consulta
+
+Los errores al consultar CPV muestran un mensaje en el formulario y conservan
+los filtros. El interceptor de autenticación sigue gestionando las respuestas
+401 y 403; los errores de datos no deben provocar una navegación al login.
+
+La gráfica inicial tiene un límite de espera de 30 segundos y un botón para
+reintentar. Las tarjetas de navegación permanecen disponibles durante la carga
+y si falla la petición. El método `GetDashboardStatistics` de IRIS utiliza
+parámetros numéricos individuales con `IN` y devuelve una sola serie anual.
+
+En la instancia revisada el 10 de diciembre de 2026 faltaban el servidor externo
+`Inquisidor.CPVDir` y la tabla `Inquisidor_Object.CPV`. Se restauraron con las dos
+sentencias de catálogo de `iris/sql/init.sql`, enlazadas al archivo
+`/iris-shared/cpv/codes.csv`. Se verificó la selección de CPV en publicadas y
+adjudicadas. La consulta anual con `IN` devolvió los diez años en unos 1,6 segundos;
+la petición anterior terminaba con HTTP 504. La corrección del método se importó
+y compiló en el servidor, conservando el resto de la clase desplegada. La copia
+previa quedó en
+`/iris-shared/durable/mgr/INQUISIDOR_DATA/EndpointREST.before-dashboard-20261210.xml`.
+
+Las mejoras de recuperación de errores de Angular requieren reconstruir el
+servicio `angular` para publicarse; la reparación de IRIS ya está aplicada.

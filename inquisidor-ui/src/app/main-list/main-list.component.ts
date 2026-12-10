@@ -52,6 +52,7 @@ export class MainListComponent implements OnInit{
   resultadosContratante: string[] = [];
 
   resultadosCPV: { Code: string; Description: string }[] = [];
+  errorCPV = '';
 
   datos: TenderResult[] = [];
 
@@ -112,9 +113,13 @@ export class MainListComponent implements OnInit{
         debounceTime(300),
         distinctUntilChanged(),
         switchMap(term => {
+          this.errorCPV = '';
           if (!term || term.length < 3) return of([]);
-          return from(this.irisService.getCPV(term)).pipe(
-            catchError(() => this.router.navigate(['login']))
+          return this.irisService.getCPV(term).pipe(
+            catchError(() => {
+              this.errorCPV = 'No se han podido consultar los CPV. Vuelve a escribir el código para reintentarlo.';
+              return of([]);
+            })
           );
         })
       )

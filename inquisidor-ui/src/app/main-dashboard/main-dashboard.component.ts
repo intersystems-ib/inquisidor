@@ -4,13 +4,14 @@ import { LegendPosition, NgxChartsModule } from '@swimlane/ngx-charts';
 import { IrisService } from '../services/iris.service';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Router } from '@angular/router';
+import { finalize, timeout } from 'rxjs';
 
 @Component({
   selector: 'app-main-dashboard',
   standalone: true,
-  imports: [ChartSizeDirective, NgxChartsModule, MatCardModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [ChartSizeDirective, NgxChartsModule, MatCardModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
   templateUrl: './main-dashboard.component.html',
   styleUrl: './main-dashboard.component.scss'
 })
@@ -26,15 +27,14 @@ export class MainDashboardComponent implements OnInit{
   listaAnios: number[] = [];
 
   cargando = true;
+  chartError = '';
   legendPosition: LegendPosition = LegendPosition.Right
 
   lineChartData = [];
 
   @Output() selectionEvent = new EventEmitter<string>();
 
-  constructor(private irisService: IrisService,
-    private router: Router
-  ) {
+  constructor(private irisService: IrisService) {
 
     const currentYear = new Date().getFullYear();
     this.listaAnios = Array.from({ length: 10 }, (_, i) => currentYear - i).reverse();
@@ -49,19 +49,22 @@ export class MainDashboardComponent implements OnInit{
   
   getDashboardStatistics(filter: any) {
     this.cargando = true;
-      this.irisService.getDashboardStatistics(filter).subscribe({
+    this.chartError = '';
+      this.irisService.getDashboardStatistics(filter).pipe(
+        timeout(30000),
+        finalize(() => this.cargando = false)
+      ).subscribe({
         next: res => {  
-          this.lineChartData = res.totals;
+          this.lineChartData = res.totals ?? [];
         },
-        error: err => {
-          this.cargando = false;
-          console.error(JSON.stringify(err));
-          this.router.navigate(['home']);
-        }, 
-        complete: () =>  {
-          this.cargando = false;
+        error: () => {
+          this.chartError = 'No se ha podido cargar la gráfica. Puedes seguir utilizando las búsquedas y volver a intentarlo.';
         }
     });
+  }
+
+  retryChart(): void {
+    this.getDashboardStatistics({ filtros: this.listaAnios });
   }
 
   optionSelected(selected:string) {

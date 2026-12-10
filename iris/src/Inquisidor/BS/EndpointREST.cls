@@ -461,37 +461,41 @@ ClassMethod GetDashboardStatistics() As %Status
 
         set filtros = dynamicBody.%Get("filtros")
 
-        set winnersResults = []
-        
-        set contractorsResults = []
-
         set totalByYear = []
 
         set results = {}        
 
         if ($ISOBJECT(filtros)) {
             set iterAnyos = filtros.%GetIterator()  
-            set stringAnyos = ""      
+            set placeholders = ""
+            set tArgs = 0
             set statisticsTotals = {}
             set statisticsTotals.name = "Total"
             set statisticsTotals.series = []
             while iterAnyos.%GetNext(.keyAnyo, .valueAnyo)  {
-                set stringAnyos = stringAnyos_"|"_valueAnyo
+                if '(valueAnyo?4N) {
+                    $$$ThrowOnError($SYSTEM.Status.Error(5001,"El año debe tener cuatro dígitos"))
+                }
+                set placeholders = placeholders_$select(tArgs=0:"",1:",")_"?"
+                set tArgs($increment(tArgs)) = +valueAnyo
             }  
-             
-            set sql = 
-            "SELECT SUM(ImporteGanador) As ImporteTotal, Anio "_ 
-            "FROM Inquisidor_Object.Licitacion WHERE Anio %INLIST ? GROUP BY Anio ORDER BY Anio ASC"
 
-            set statement = ##class(%SQL.Statement).%New()
-            $$$ThrowOnError(statement.%Prepare(sql))
-            
-            set rs = statement.%Execute($LISTFROMSTRING(stringAnyos,"|"))
-            while rs.%Next() {
-                set total = rs.%Get("ImporteTotal")
-                set anio = rs.%Get("Anio")
-                do statisticsTotals.series.%Push({"name":(" "_anio_" "),"value":(total)})
-                do totalByYear.%Push(statisticsTotals)
+            if tArgs>0 {
+                // Individual numeric parameters avoid the slow %INLIST plan.
+                set sql = "SELECT SUM(ImporteGanador) As ImporteTotal, Anio "_
+                    "FROM Inquisidor_Object.Licitacion WHERE Anio IN ("_placeholders_
+                    ") GROUP BY Anio ORDER BY Anio ASC"
+                set statement = ##class(%SQL.Statement).%New()
+                $$$ThrowOnError(statement.%Prepare(sql))
+                set rs = statement.%Execute(tArgs...)
+                while rs.%Next() {
+                    set total = rs.%Get("ImporteTotal")
+                    set anio = rs.%Get("Anio")
+                    do statisticsTotals.series.%Push({"name":(" "_anio_" "),"value":(total)})
+                }
+                if statisticsTotals.series.%Size()>0 {
+                    do totalByYear.%Push(statisticsTotals)
+                }
             }
         }
         set results = {"totals": (totalByYear)}

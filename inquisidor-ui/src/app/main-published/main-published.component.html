@@ -30,7 +30,7 @@
           matInput
           [formControl]="cpvSearch"
           [matAutocomplete]="autoCPV"
-          placeholder="Escribe al menos 3 dígitos..."
+          placeholder="Escribe al menos 3 dígitos..." [attr.aria-describedby]="errorCPV ? 'cpv-error' : null"
           />
           <mat-autocomplete #autoCPV="matAutocomplete" (optionSelected)="addCPV($event)">
             @for (cpv of resultadosCPV; track cpv) {
@@ -41,6 +41,7 @@
           </mat-autocomplete>
         </mat-form-field>
       </div>
+      @if (errorCPV) { <p id="cpv-error" class="error" role="alert">{{ errorCPV }}</p> }
       <!-- Chips seleccionadas -->
       <label class="mat-label">Empresas, contratantes y CPVs seleccionados</label>
       <mat-chip-listbox class="full-width" multiple>
