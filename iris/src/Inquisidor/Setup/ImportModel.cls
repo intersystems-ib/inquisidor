@@ -54,6 +54,9 @@ ClassMethod Install(pRoot As %String = "/opt/irisapp/src/Inquisidor", pNamespace
         $$$ThrowOnError(sc)
         set sc=$SYSTEM.OBJ.Load(pRoot_"/BS/EndpointREST.cls","ck")
         $$$ThrowOnError(sc)
+        set sc=$SYSTEM.OBJ.Load(pRoot_"/Setup/CPV.cls","ck")
+        $$$ThrowOnError(sc)
+        $$$ThrowOnError(##class(Inquisidor.Setup.CPV).Install())
         set sc=$$$OK
     } catch ex {
         set sc=ex.AsStatus()

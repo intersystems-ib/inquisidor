@@ -118,6 +118,10 @@ Las tablas de `Inquisidor_Object` son:
 | `VersionExpediente` | Cada entrada y baja ATOM, XML en un stream, procedencia, huellas SHA-256 y versión del parser. |
 
 El catálogo `CPV` se consulta como tabla externa sobre `iris/shared/cpv/codes.csv`.
+`Inquisidor.Setup.CPV.Install()` crea su servidor y tabla si faltan; también se
+ejecuta desde el instalador del modelo. La búsqueda admite prefijos numéricos de
+hasta ocho dígitos y conserva los ceros iniciales. Los fallos del catálogo devuelven
+un error de servidor, en lugar de presentarse como un filtro inválido (HTTP 400).
 
 Se conservan NIF, DIR3, identificador y jerarquía del organismo; tipo de contrato,
 procedimiento, urgencia y sistema de contratación; moneda e importes con ocho
@@ -440,7 +444,7 @@ docker build --target automl-runtime --build-arg IMAGE=containers.intersystems.c
 ./iris/tests/run_native_tests.ps1
 ```
 
-El ejecutor monta únicamente las clases, las pruebas y `shared/example` en solo
+El ejecutor monta únicamente las clases, las pruebas, `shared/cpv` y `shared/example` en solo
 lectura. Arranca la producción existente en una instancia vacía, entrega
 `example.atom` a su servicio de ficheros y repite la entrada mediante un ZIP creado
 con ese mismo ejemplo. Comprueba 304 expedientes, 310 versiones, 210 lotes,

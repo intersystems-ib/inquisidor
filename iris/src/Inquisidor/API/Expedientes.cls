@@ -20,7 +20,7 @@ ClassMethod DispatchStream(pAction As %String, pPayload As %String, pActor As %S
             set id=..Identifier(request),body=..Detail(id)
             if '$isobject(body) { set status=404,body={"error":"No se ha encontrado el expediente."} }
         } elseif (pAction="published")!(pAction="awarded") { set body=..Search(request.%Get("filtros",{}),pAction) }
-        elseif (pAction="winners")!(pAction="contractors") {
+        elseif (pAction="winners")!(pAction="contractors")!(pAction="cpvs") {
             if request.%IsDefined("filter"),request.%GetTypeOf("filter")'="string" { do ##class(Inquisidor.Util.Native).Error(400,"Texto de búsqueda no válido.") }
             set body=..Lookup(pAction,request.%Get("filter"))
         }
@@ -137,7 +137,15 @@ ClassMethod Lookup(pAction As %String, pText As %String) As %DynamicArray
 {
     if $length(pText)>2000 { do ##class(Inquisidor.Util.Native).Error(400,"Texto de búsqueda demasiado largo.") }
     set pattern=##class(Inquisidor.Util.Native).Pattern(pText),items=[]
-    if pAction="winners" {
+    if pAction="cpvs" {
+        if ($length(pText)>8)!($translate(pText,"0123456789","")'="") { do ##class(Inquisidor.Util.Native).Error(400,"El prefijo CPV debe contener hasta ocho dígitos.") }
+        set rs=##class(Inquisidor.Util.Native).SQL("SELECT code,description FROM Inquisidor_Object.CPV WHERE code LIKE ? ORDER BY code",pText_"%")
+        while rs.%Next() {
+            set item={}
+            do item.%Set("Code",rs.%Get("code"),"string"),item.%Set("Description",rs.%Get("description"),"string"),items.%Push(item)
+        }
+        if rs.%SQLCODE<0 { $$$ThrowStatus($SYSTEM.Status.Error(5001,rs.%Message)) }
+    } elseif pAction="winners" {
         set rs=##class(Inquisidor.Util.Native).SQL("SELECT A.NIF,MIN(A.Nombre) AS Nombre FROM Inquisidor_Object.Adjudicatario A JOIN Inquisidor_Object.Expediente E ON E.IdLicitacion=A.IdExpediente WHERE E.Anulado=0 AND A.NIF IS NOT NULL AND UPPER(A.Nombre) LIKE UPPER(?) ESCAPE '!' GROUP BY A.NIF ORDER BY Nombre",pattern)
         while rs.%Next() { do items.%Push({"NIF":(rs.%Get("NIF")),"Name":(rs.%Get("Nombre"))}) }
     } else {

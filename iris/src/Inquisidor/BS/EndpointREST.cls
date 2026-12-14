@@ -122,7 +122,7 @@ ClassMethod ExpedienteResponse(pAction As %String) As %Status
             set payload.id=$get(%request.Data("id",1))
         } elseif pAction="years" {
             set payload={}
-        } elseif (pAction="winners")!(pAction="contractors") {
+        } elseif (pAction="winners")!(pAction="contractors")!(pAction="cpvs") {
             set payload={}
             set payload.filter=$get(%request.Data("filter",1))
         } else {
@@ -180,32 +180,7 @@ ClassMethod GetStatisticsContractors() As %Status
 
 ClassMethod GetCPV() As %Status
 {
-    Try {
-        If '##class(%REST.Impl).%CheckAccepts("application/json") Do ##class(%REST.Impl).%ReportRESTError(..#HTTP406NOTACCEPTABLE,$$$ERROR($$$RESTBadAccepts)) Quit
-        
-        set filter = %request.Data("filter",1)
-        set sql = 
-            "SELECT code, description FROM Inquisidor_Object.CPV WHERE code like ?_'%'"
-
-        set statement = ##class(%SQL.Statement).%New()
-        $$$ThrowOnError(statement.%Prepare(sql))
-        set rs = statement.%Execute(filter)
-        
-        
-        set array = []
-        while rs.%Next() {
-            do array.%Push({"Code": (rs.%Get("code")), "Description": (rs.%Get("description"))})
-        }
-        set %response.Status = ..#HTTP200OK
-        set tempStream = ##class(%Stream.TmpCharacter).%New()
-        do array.%ToJSON(tempStream)
-        write tempStream.Read()
-
-    } Catch (ex) {
-        Do ##class(%REST.Impl).%SetStatusCode("400")
-        Do ##class(%REST.Impl).%WriteResponse(ex.DisplayString())
-    }
-    Quit $$$OK
+    quit ..ExpedienteResponse("cpvs")
 }
 
 ClassMethod GetDashboardStatistics() As %Status

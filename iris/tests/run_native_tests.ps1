@@ -25,7 +25,7 @@ try {
     try {
         [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, (Join-Path $workspacePath 'iris/shared/example/example.atom'), 'example.atom') | Out-Null
     } finally { $archive.Dispose() }
-    $containerId = Invoke-Docker -DockerArguments @('run','--pull=never','-d','--name',$testName,'--network','none','--memory','4g','--cpus','2','-e','INQUISIDOR_IMPORT_TESTS=1','--tmpfs','/iris-shared:rw,uid=51773,gid=51773,mode=0770','--mount',"type=bind,source=$workspacePath/iris/src,target=/workspace/iris/src,readonly",'--mount',"type=bind,source=$workspacePath/iris/tests,target=/workspace/iris/tests,readonly",'--mount',"type=bind,source=$workspacePath/iris/shared/example,target=/fixture,readonly",$Image)
+    $containerId = Invoke-Docker -DockerArguments @('run','--pull=never','-d','--name',$testName,'--network','none','--memory','4g','--cpus','2','-e','INQUISIDOR_IMPORT_TESTS=1','--tmpfs','/iris-shared:rw,uid=51773,gid=51773,mode=0770','--mount',"type=bind,source=$workspacePath/iris/src,target=/workspace/iris/src,readonly",'--mount',"type=bind,source=$workspacePath/iris/tests,target=/workspace/iris/tests,readonly",'--mount',"type=bind,source=$workspacePath/iris/shared/example,target=/fixture,readonly",'--mount',"type=bind,source=$workspacePath/iris/shared/cpv,target=/iris-shared/cpv,readonly",$Image)
     if ($containerId -notmatch '^[a-f0-9]{64}$') { throw 'Unexpected container identifier' }
     $ready = $false
     for ($attempt = 0; $attempt -lt 90; $attempt++) {
@@ -39,6 +39,8 @@ zn "USER"
 set ok=$SYSTEM.Status.IsOK(##class(%EnsembleMgr).EnableNamespace("USER"))
 set sc=$SYSTEM.OBJ.LoadDir("/workspace/iris/src/","ck",,1),ok=ok&$SYSTEM.Status.IsOK(sc)
 set sc=$SYSTEM.OBJ.Load("/workspace/iris/tests/ImportTests.cls","ck"),ok=ok&$SYSTEM.Status.IsOK(sc)
+set sc=$SYSTEM.OBJ.Load("/workspace/iris/tests/CPVTests.cls","ck"),ok=ok&$SYSTEM.Status.IsOK(sc)
+if ok { set sc=##class(Inquisidor.Tests.CPVTests).Run(),ok=ok&$SYSTEM.Status.IsOK(sc) }
 if ok { set sc=##class(Ens.Director).StartProduction("Inquisidor.Production"),ok=ok&$SYSTEM.Status.IsOK(sc) }
 set ok=ok&##class(%File).DirectoryExists("/iris-shared/work/")
 if ok { set sc=##class(%File).CopyFile("/fixture/example.atom","/iris-shared/in/example.atom"),ok=ok&$SYSTEM.Status.IsOK(sc) }
