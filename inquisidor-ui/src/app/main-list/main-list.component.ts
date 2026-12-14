@@ -12,8 +12,6 @@ import { catchError, debounceTime, distinctUntilChanged, from, of, Subscription,
 import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Router } from '@angular/router';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 
 @Component({
   selector: 'app-main-list',
@@ -28,7 +26,6 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
     MatButtonModule,
     MatIconModule,
     MatChipsModule,
-    MatCheckboxModule,
     MatProgressSpinnerModule
   ],
   templateUrl: './main-list.component.html',
@@ -44,7 +41,6 @@ export class MainListComponent implements OnInit{
   cpvSearch = new FormControl('');
   cpvs = new FormControl<{ Code: string; Description: string }[]>([]);
   titulo = new FormControl<string>("");
-  busquedaVectorial = new FormControl<boolean>(false);
   
   resultados: { Name: string; NIF: string }[] = [];
   resultado: any = null;
@@ -53,6 +49,7 @@ export class MainListComponent implements OnInit{
 
   resultadosCPV: { Code: string; Description: string }[] = [];
   errorCPV = '';
+  searchError = '';
 
   datos: TenderResult[] = [];
 
@@ -64,8 +61,7 @@ export class MainListComponent implements OnInit{
 
 
   constructor(private irisService: IrisService,
-    private fb: FormBuilder,
-    private router: Router
+    private fb: FormBuilder
   ) {
     this.formulario = this.fb.group({
       empresaSearch: this.empresaSearch,
@@ -75,7 +71,6 @@ export class MainListComponent implements OnInit{
       cpvSearch: this.cpvSearch,
       cpvs: this.cpvs,
       titulo: this.titulo,
-      busquedaVectorial: this.busquedaVectorial
     });
 
     this.searchSub = this.empresaSearch.valueChanges
@@ -100,7 +95,7 @@ export class MainListComponent implements OnInit{
         switchMap(term => {
           if (!term || term.length < 3) return of([]);
           return from(this.irisService.getContractors(term)).pipe(
-            catchError(() => this.router.navigate(['login']))
+            catchError(() => { this.searchError = 'No se han podido consultar los contratantes. Vuelve a intentarlo.'; return of([]); })
           );
         })
       )
@@ -134,14 +129,15 @@ export class MainListComponent implements OnInit{
 
 
   filterList(filter: any) {
+    this.searchError = '';
     this.cargando = true;
     this.irisService.getTenders(filter).subscribe({
       next: res => {  
         this.datos = res;
       },
       error: err => {
-        console.error(JSON.stringify(err));
-        this.router.navigate(['login']);
+        this.cargando = false;
+        this.searchError = err.status === 400 ? (err.error?.error || 'Revisa los filtros de búsqueda.') : 'No se ha podido realizar la búsqueda. Vuelve a intentarlo.';
       }, 
       complete: () =>  {
         this.cargando = false;
@@ -206,7 +202,6 @@ export class MainListComponent implements OnInit{
         titulo: this.titulo.value,
         contratantes: this.contratantes.value,
         cpvs: this.cpvs.value,
-        busquedaVectorial: this.busquedaVectorial.value
       };
       this.filterList({"filtros": this.resultado});
     }

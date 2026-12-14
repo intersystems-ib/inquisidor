@@ -7,6 +7,9 @@
       <mat-divider></mat-divider>
       <button mat-list-item type="button" (click)="updateShow('main-list')"><span class="sidenav-link">Adjudicadas</span></button>
       <mat-divider></mat-divider>
+      <button mat-list-item type="button" (click)="updateShow('risk-reviews')"><span class="sidenav-link">Revisar alertas</span></button>
+      <button mat-list-item type="button" (click)="updateShow('ml-model')"><span class="sidenav-link">Modelo predictivo</span></button>
+      <mat-divider></mat-divider>
       <button mat-list-item type="button" (click)="updateShow('main-charts')"><span class="sidenav-link">Ganadores</span></button>
       <mat-divider></mat-divider>
       <button mat-list-item type="button" (click)="updateShow('contratante-charts')"><span class="sidenav-link">Contratantes</span></button>
@@ -36,9 +39,17 @@
       @if (show === 'main-published') {
         <span class="ms-3">Licitaciones publicadas</span>
       }
+      @if (show === 'risk-reviews') {
+        <span class="ms-3">Revisión de alertas</span>
+      }
+      @if (show === 'ml-model') { <span class="ms-3">Modelo predictivo</span> }
     </mat-toolbar>
 
     <main class="main-content">
+      @if (show === 'ml-model') { <app-ml-model></app-ml-model> }
+      @if (show === 'risk-reviews') {
+        <app-risk-reviews></app-risk-reviews>
+      }
       @if (show === 'main-published') {
         <app-main-published></app-main-published>
       }

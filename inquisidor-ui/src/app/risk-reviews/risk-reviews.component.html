@@ -1,0 +1,43 @@
+<section aria-label="Bandeja de revisión de alertas" [attr.aria-busy]="loading()">
+  <h2>Revisión de licitaciones con alertas</h2>
+  <p>Consulta las evidencias y registra tu criterio. Las señales orientan la revisión; no demuestran amaño ni ilegalidad.</p>
+  <form [formGroup]="filters" (ngSubmit)="applyFilters()">
+    <label>Estado de revisión
+      <select formControlName="estado">
+        <option value="pendiente">Pendientes</option><option value="si">Requieren revisión</option>
+        <option value="no">No requieren revisión</option><option value="todas">Todas</option>
+      </select>
+    </label>
+    <label>Título u organismo<input type="search" formControlName="texto" maxlength="2000"></label>
+    <label>Prioridad mínima
+      <select formControlName="prioridadMinima"><option [ngValue]="0">Todas las señales</option><option [ngValue]="25">Media o alta</option><option [ngValue]="50">Alta</option></select>
+    </label>
+    <label>Por página
+      <select formControlName="tamanoPagina"><option [ngValue]="10">10</option><option [ngValue]="25">25</option><option [ngValue]="50">50</option></select>
+    </label>
+    <button type="submit" [disabled]="loading()">Aplicar filtros</button>
+  </form>
+  @if (saved()) { <p role="status" class="notice">{{ saved() }}</p> }
+  @if (error()) { <p role="alert">{{ error() }}</p><button type="button" (click)="load(queue().pagina)">Reintentar</button> }
+  @if (loading()) { <p role="status">Cargando alertas…</p> }
+  <p aria-live="polite">{{ queue().total }} expedientes con alertas para estos filtros.</p>
+  <ol class="review-list">
+    @for (item of queue().items; track item.idExpediente) {
+      <li><article>
+        <h3>{{ item.titulo }}</h3>
+        <p>{{ item.contratante }} · {{ item.numeroExpediente }}</p>
+        <app-risk-badge [risk]="item.riesgo" />
+        <p><strong>{{ decisionLabel(item.requiereRevision) }}</strong></p>
+        @if (item.autor) { <p>Último registro: {{ item.autor }} · {{ item.fechaRevisionUTC | date:'dd/MM/yyyy HH:mm' }}</p> }
+        <button type="button" (click)="open(item.idExpediente)">{{ item.autor ? 'Abrir revisión' : 'Revisar expediente' }}</button>
+      </article></li>
+    } @empty {
+      @if (!loading() && !error()) { <li class="empty">No hay expedientes con alertas en este estado. Puedes cambiar los filtros.</li> }
+    }
+  </ol>
+  <nav class="pagination" aria-label="Paginación de alertas">
+    <button type="button" [disabled]="loading() || queue().pagina === 0" (click)="load(queue().pagina - 1)">Anterior</button>
+    <span>Página {{ queue().pagina + 1 }}</span>
+    <button type="button" [disabled]="loading() || (queue().pagina + 1) * queue().tamanoPagina >= queue().total" (click)="load(queue().pagina + 1)">Siguiente</button>
+  </nav>
+</section>

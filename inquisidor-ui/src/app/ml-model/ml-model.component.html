@@ -1,0 +1,71 @@
+<section class="ml-screen" aria-labelledby="ml-title" [attr.aria-busy]="loading() || working()">
+  <h1 id="ml-title">Modelo predictivo · IntegratedML</h1>
+  <p>Aprende de las decisiones humanas sobre qué licitaciones requieren revisión. La predicción orienta la revisión; no determina que exista una ilegalidad.</p>
+  <div class="actions"><button type="button" (click)="refresh()" [disabled]="loading() || working()">Actualizar y comprobar etiquetas</button></div>
+  @if (loading()) { <p role="status">Consultando estado…</p> }
+  @if (error()) { <p role="alert" class="error">{{ error() }}</p> }
+  @if (message()) { <p role="status">{{ message() }}</p> }
+  @if (state(); as s) {
+    <article>
+      <h2>Estado del modelo</h2><p>{{ s.motor.detalle }}</p>
+      @if (s.deshabilitado) { <p class="error">La inferencia y los nuevos entrenamientos están deshabilitados en el servidor.</p> }
+      @if (s.activa; as active) {
+        <p><strong>{{ active.aptoActivacion ? 'Activo' : 'Bloqueado: no se utilizará para predecir' }}</strong> · {{ active.creadoUTC | date:'medium' }}</p>
+        <p class="identifier">{{ active.id }}</p>
+        @for (reason of active.motivosBloqueo; track $index) { <p>{{ reason }}</p> }
+        @if (s.puedeGestionar) { <button type="button" (click)="deactivate()" [disabled]="working()">Desactivar modelo</button> }
+      } @else { <p><strong>Sin modelo activo.</strong> Las alertas por indicadores siguen disponibles.</p> }
+      @if (!s.puedeGestionar) { <p>Solo los responsables del modelo pueden entrenar y cambiar la versión activa.</p> }
+    </article>
+    @if (data(); as d) {
+      <article>
+        <h2>Etiquetas humanas</h2>
+        <p>{{ d.etiquetasDisponibles }} etiquetas vigentes · {{ d.etiquetas }} con grupo identificado · {{ d.purgadasPorGrupo }} excluidas por cruzar el corte temporal · {{ d.excluidasFecha }} sin fecha válida.</p>
+        <p>Se excluyen {{ d.excluidasSinGrupoOVersion }} etiquetas sin grupo o versión utilizable. Comprobado: {{ d.comprobadoUTC | date:'medium' }}.</p>
+        <div class="cohorts">
+          <div><h3>Entrenamiento</h3><p>{{ d.entrenamiento.total }} casos · {{ d.entrenamiento.grupos }} grupos</p><p>{{ d.entrenamiento.positivas }} requieren revisión / {{ d.entrenamiento.negativas }} no</p></div>
+          <div><h3>Validación posterior</h3><p>{{ d.validacion.total }} casos · {{ d.validacion.grupos }} grupos</p><p>{{ d.validacion.positivas }} requieren revisión / {{ d.validacion.negativas }} no</p></div>
+        </div>
+        <p>Se reserva el 30 % más reciente, sin compartir grupos de órgano y número de expediente. Corte: {{ (d.corteUTC | date:'medium') || 'Pendiente' }}.</p>
+        @if (d.motivos.length) { <ul>@for (reason of d.motivos; track $index) { <li>{{ reason }}</li> }</ul> }
+        @if (s.puedeGestionar) { <button type="button" (click)="train()" [disabled]="!canTrain()">Entrenar y validar nuevo candidato</button> }
+        @if (busy()) { <p role="status">Hay una ejecución en curso. El estado se actualiza automáticamente.</p> }
+      </article>
+    }
+    <article>
+      <h2>Criterios de activación · {{ s.versionPolitica }}</h2>
+      <p>Mínimo {{ s.politica['minEtiquetas'] }} etiquetas; entrenamiento: {{ s.politica['minEntrenamiento'] }} casos y {{ s.politica['minClaseEntrenamiento'] }} por clase; validación: {{ s.politica['minValidacion'] }} casos y {{ s.politica['minClaseValidacion'] }} por clase.</p>
+      <p>Precisión ≥ {{ s.politica['precisionMinima'] | percent }}, sensibilidad ≥ {{ s.politica['recallMinimo'] | percent }}, F1 ≥ {{ s.politica['f1Minimo'] | percent }}, exactitud equilibrada y AUC ≥ {{ s.politica['aucMinima'] | percent }}. Los límites inferiores de Wilson al 95 % deben alcanzar {{ s.politica['limiteInferiorPrecision'] | percent }} y {{ s.politica['limiteInferiorRecall'] | percent }}.</p>
+      <p>Son criterios operativos iniciales. La calidad depende de la representatividad y consistencia de las revisiones. Activar siempre requiere una acción del responsable.</p>
+    </article>
+    <h2>Ejecuciones recientes</h2>
+    @for (run of s.ejecuciones; track run.id) {
+      <article class="run">
+        <h3>{{ run.estado }} · {{ run.creadoUTC | date:'medium' }}</h3>
+        <p class="identifier">{{ run.id }}</p><p>Solicitado por {{ run.autor }} · Características {{ run.versionCaracteristicas }} · Criterios {{ run.versionPolitica }}</p>
+        <p>Conjunto congelado: {{ run.informe.datos.entrenamiento.total }} casos para entrenar y {{ run.informe.datos.validacion.total }} para validar.</p>
+        @if (run.error) { <p class="error">{{ run.error }}</p> }
+        @if (run.informe.metricas; as m) {
+          <dl class="metrics">
+            <div><dt>Precisión</dt><dd>{{ m.precision == null ? 'Sin datos' : (m.precision | percent:'1.1-1') }}</dd></div>
+            <div><dt>Sensibilidad</dt><dd>{{ m.recall == null ? 'Sin datos' : (m.recall | percent:'1.1-1') }}</dd></div>
+            <div><dt>F1</dt><dd>{{ m.f1 == null ? 'Sin datos' : (m.f1 | number:'1.3-3') }}</dd></div>
+            <div><dt>AUC</dt><dd>{{ m.auc == null ? 'Sin datos' : (m.auc | number:'1.3-3') }}</dd></div>
+            <div><dt>Exactitud equilibrada</dt><dd>{{ m.exactitudEquilibrada | percent:'1.1-1' }}</dd></div>
+            <div><dt>Brier (menor es mejor)</dt><dd>{{ m.brier | number:'1.3-3' }}</dd></div>
+          </dl>
+          <p>Validación: {{ m.casos }} casos. Límite inferior de precisión: {{ m.limiteInferiorPrecision | percent:'1.1-1' }}; sensibilidad: {{ m.limiteInferiorRecall | percent:'1.1-1' }}.</p>
+          <div class="table-scroll"><table><caption>Matriz de confusión · casos reservados</caption><thead><tr><th scope="col">Decisión humana</th><th scope="col">Predice revisar</th><th scope="col">Predice no revisar</th></tr></thead><tbody><tr><th scope="row">Revisar</th><td>{{ m.vp }}</td><td>{{ m.fn }}</td></tr><tr><th scope="row">No revisar</th><td>{{ m.fp }}</td><td>{{ m.vn }}</td></tr></tbody></table></div>
+          <details><summary>Métricas del proveedor IntegratedML</summary><ul>@for (metric of run.informe.metricasNativas; track $index) { <li>{{ metric.metrica }} · clase {{ metric.clase || 'global' }}: {{ metric.valor }}</li> }</ul></details>
+        }
+        @if (run.motivosBloqueo.length) { <ul>@for (reason of run.motivosBloqueo; track $index) { <li>{{ reason }}</li> }</ul> }
+        @if (s.configuracion.idActiva === run.id) { <p><strong>Versión seleccionada como activa</strong></p> }
+        @if (s.puedeGestionar) {
+          <div class="actions"><button type="button" (click)="activate(run)" [disabled]="!canActivate(run)">Activar esta versión</button>
+          @if (run.puedeRecuperar) { <button type="button" (click)="recover(run)" [disabled]="working()">Cerrar ejecución interrumpida</button> }</div>
+        }
+      </article>
+    } @empty { <p>Todavía no hay ejecuciones. Empieza completando revisiones humanas de ambas clases.</p> }
+    <details><summary>Historial de operaciones</summary><ul>@for (event of s.auditoria; track $index) { <li>{{ event.fechaUTC | date:'medium' }} · {{ event.accion }} · {{ event.autor }}</li> } @empty { <li>Sin operaciones.</li> }</ul></details>
+  }
+</section>

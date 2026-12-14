@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:ci": "ng test --watch=false --browsers=ChromeHeadless",
+    "test:responsive": "ng test --watch=false --karma-config=karma-responsive.conf.cjs --browsers=ChromeDesktop,ChromeMobile",
     "typecheck": "tsc --project tsconfig.app.json --noEmit && tsc --project tsconfig.spec.json --noEmit"
   },
   "private": true,

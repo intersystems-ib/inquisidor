@@ -1,5 +1,5 @@
 ARG IMAGE=containers.intersystems.com/intersystems/iris:latest-em
-FROM $IMAGE
+FROM $IMAGE AS automl-runtime
 
 USER root
 
@@ -7,31 +7,35 @@ WORKDIR /opt/irisapp
 RUN chown -R irisowner:irisowner /opt/irisapp
 
 
-# 1. Paquetes de sistema necesarios
+# AutoML is the native IntegratedML provider; application orchestration is ObjectScript.
 RUN apt-get update && \
-    apt-get install -y \
+    apt-get install -y --no-install-recommends \
         python3 \
         python3-pip \
-        python3-dev \
-        build-essential \
-        git && \
+        libgomp1 \
+        ca-certificates \
+        unzip && \
     rm -rf /var/lib/apt/lists/*
 
 ENV PIP_ROOT_USER_ACTION=ignore
 
-# 3. Instalar PyTorch explícitamente (si tu imagen es x86_64 Linux)
-#    Si esto falla, es casi seguro que tu arquitectura no está soportada por las wheels de PyTorch.
-RUN pip3 install --no-cache-dir \
-    --break-system-packages \
-    --index-url https://download.pytorch.org/whl/cpu \
-    "torch==2.3.1"
+ARG AUTOML_VERSION=1.0.3
+RUN python3 -m pip install \
+    --index-url https://registry.intersystems.com/pypi/simple \
+    --no-cache-dir --target /usr/irissys/mgr/python \
+    "intersystems-iris-automl${AUTOML_VERSION:+==${AUTOML_VERSION}}" && \
+    chown -R irisowner:irisowner /usr/irissys/mgr/python
 
-# install required packages
-COPY --chown=$ISC_PACKAGE_MGRUSER:$ISC_PACKAGE_IRISGROUP /requirements.txt /
-RUN chmod 777 /requirements.txt
+COPY requirements.txt /opt/irisapp/requirements.txt
+RUN python3 -m pip install --break-system-packages --no-cache-dir -r /opt/irisapp/requirements.txt
 
-RUN pip3 install -r /requirements.txt --break-system-packages --no-cache-dir
+COPY --chown=irisowner:irisowner /iris/automl-durable.sh /opt/irisapp/bin/automl-durable.sh
+RUN chmod 755 /opt/irisapp/bin/automl-durable.sh
 
+USER irisowner
+CMD ["--after", "/opt/irisapp/bin/automl-durable.sh"]
+
+FROM automl-runtime AS application
 USER irisowner
 
 COPY --chown=irisowner:irisowner /iris/src src

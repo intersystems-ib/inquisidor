@@ -1,83 +1,64 @@
+/// Existing embedded-Python download adapter. Produces ZIP files for Licitaciones_IN.
 Class Inquisidor.Adapter.ZipFileInboundAdapter Extends Ens.InboundAdapter
 {
-
-Property InboundZipPath As %String(MAXLEN = 100);
-
+Property InboundZipPath As %String(MAXLEN = 32000) [ InitialExpression = "/iris-shared/in/" ];
 Parameter SETTINGS = "InboundZipPath";
-
 Method OnTask() As %Status
 {
-    $$$TRACE("Connecting")
-    set tSC = $$$OK
-    set currentDate = $ZDATE($HOROLOG,3)
-
-    if ('$DATA(^$GLOBAL("^LASTZIP"))) {
-        set ^LASTZIP = "0000-00-00"
-    }
-    if ($GET(^LASTZIP) '= currentDate){
-        do ..ConnectAndDownload(..InboundZipPath, "https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3")
-        do ..ConnectAndDownload(..InboundZipPath, "https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_1044/PlataformasAgregadasSinMenores")
-        do ..ConnectAndDownload(..InboundZipPath, "https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_1043/contratosMenoresPerfilesContratantes")
-        set msg = ##class(Inquisidor.Message.LicitacionRequest).%New()
-        set tSC=..BusinessHost.ProcessInput(msg)
-
-        set ^LASTZIP = currentDate
-    }
-    
-    set sqlDelete = "DELETE FROM INQUISIDOR_Object.LicitacionPub WHERE FechaLimite < CURRENT_DATE"
-    set statementDelete = ##class(%SQL.Statement).%New()
-    set statusDelete = statementDelete.%Prepare(sqlDelete)
-    if ($$$ISOK(statusDelete)) {
-        set resultSetDelete = statementDelete.%Execute()
-        set sc = statusDelete
-        $$$TRACE("Eliminadas licitaciones pasadas")
-    }
-    else {
-        set sc = statusDelete
-        $$$TRACE("Error eliminando licitaciones pasadas")
-    }
-    
-    $$$TRACE("Finishing connection")
-
-    Quit tSC
+    try {
+        set day=$zdate($h,3)
+        if $get(^InquisidorImport("lastDownloadDay"))=day { return $$$OK }
+        for url="https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_643/licitacionesPerfilesContratanteCompleto3","https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_1044/PlataformasAgregadasSinMenores","https://contrataciondelsectorpublico.gob.es/sindicacion/sindicacion_1043/contratosMenoresPerfilesContratantes" {
+            $$$ThrowOnError(..ConnectAndDownload(..InboundZipPath,url))
+        }
+        set msg=##class(Inquisidor.Message.LicitacionRequest).%New(),msg.Message="Descargas completadas: "_day
+        $$$ThrowOnError(..BusinessHost.ProcessInput(msg))
+        set ^InquisidorImport("lastDownloadDay")=day
+        return $$$OK
+    } catch ex { $$$LOGERROR(ex.DisplayString()) return ex.AsStatus() }
 }
-
-ClassMethod ConnectAndDownload(inboundZipPath As %String, url As %String) [ Language = python ]
+ClassMethod ConnectAndDownload(inboundZipPath As %String, url As %String) As %Status [ Language = python ]
 {
-    import requests
-    import zipfile
     import os
-    import iris
     from datetime import datetime
+    from pathlib import Path
+    from uuid import uuid4
+    import requests
 
-    try :
-        fecha = datetime.now()
-        sufijo = fecha.strftime('%Y%m')
-        iris.cls("Ens.Util.Log").LogInfo("Inquisidor.Adapter.ZipFileInboundAdapter", "ConnectAndDownload", url+f'_{sufijo}.zip')
-        zip_path = f'licitacionesPerfilesContratanteCompleto3_{sufijo}.zip'        
-
-        response = requests.get(url+f'_{sufijo}.zip', stream=True)
-
-        if response.status_code == 200:
-            with open(zip_path, 'wb') as file:
-                for chunk in response.iter_content(chunk_size=8192):
-                    file.write(chunk)
-            iris.cls("Ens.Util.Log").LogInfo("Inquisidor.Adapter.ZipFileInboundAdapter", "ConnectAndDownload", f'Descarga completada: {zip_path}')
-
-            # 6. Descomprimir
-            os.makedirs(inboundZipPath, exist_ok=True)
-            with zipfile.ZipFile(zip_path, 'r') as zip_ref:
-                zip_ref.extractall(inboundZipPath)
-            iris.cls("Ens.Util.Log").LogInfo("Inquisidor.Adapter.ZipFileInboundAdapter", "ConnectAndDownload", f'Contenido extraído en: {inboundZipPath}')
-
-            # 7. Eliminar el ZIP temporal
-            os.remove(zip_path)
-            iris.cls("Ens.Util.Log").LogInfo("Inquisidor.Adapter.ZipFileInboundAdapter", "ConnectAndDownload", 'Archivo ZIP eliminado.')
-        else:
-            iris.cls("Ens.Util.Log").LogInfo("Inquisidor.Adapter.ZipFileInboundAdapter", "ConnectAndDownload", f'Error al descargar el archivo. Código HTTP: {response.status_code}')
-    except Exception as err:
-        iris.cls("Ens.Util.Log").LogInfo("Inquisidor.Adapter.ZipFileInboundAdapter", "ConnectAndDownload", repr(err))
-    return 1
+    directory = Path(inboundZipPath)
+    directory.mkdir(parents=True, exist_ok=True)
+    suffix = datetime.now().strftime("_%Y%m.zip")
+    name = url.rsplit("/", 1)[-1] + suffix
+    target = directory / name
+    temporary = directory / (name + "." + uuid4().hex + ".tmp")
+    try:
+        if target.exists():
+            raise FileExistsError("Ya existe un ZIP pendiente: " + str(target))
+        with requests.get(url + suffix, stream=True, timeout=(30, 600)) as response:
+            response.raise_for_status()
+            with temporary.open("xb") as output:
+                for chunk in response.iter_content(chunk_size=65536):
+                    if chunk:
+                        output.write(chunk)
+        # Publish only complete files; the existing production performs the import.
+        if target.exists():
+            raise FileExistsError("Ya existe un ZIP pendiente: " + str(target))
+        os.replace(temporary, target)
+        return 1
+    finally:
+        if temporary.exists():
+            temporary.unlink()
 }
-
+/// Extract exactly one validated member to a regular temporary file, never a ZIP path.
+ClassMethod Member(pZIP As %String, pName As %String, pTarget As %String)
+{
+    if $find(pName,"..")!$find(pName,"\")!$find(pName,":")!$find(pName,"*")!$find(pName,"?")!$find(pName,"[")!($extract(pName,1)="/")!($extract(pName,1)="-") { $$$ThrowStatus($SYSTEM.Status.Error(5001,"Nombre de miembro ZIP no permitido: "_pName)) }
+    set rc=$zf(-100,"/STDOUT="""_pTarget_"""","/usr/bin/unzip","-p",pZIP,pName)
+    if rc'=0 { $$$ThrowStatus($SYSTEM.Status.Error(5001,"No se pudo extraer el miembro ZIP: "_pName)) }
+}
+ClassMethod ZIPList(pZIP As %String, pTarget As %String)
+{
+    set rc=$zf(-100,"/STDOUT="""_pTarget_"""","/usr/bin/unzip","-Z1",pZIP)
+    if rc'=0 { $$$ThrowStatus($SYSTEM.Status.Error(5001,"No se pudo leer el índice del ZIP.")) }
+}
 }

@@ -1,0 +1,66 @@
+<header>
+  <h2 mat-dialog-title>Revisión de alertas</h2>
+  <button type="button" (click)="close()" [disabled]="saving()" aria-label="Cerrar revisión">Cerrar ✕</button>
+</header>
+@if (discard()) {
+  <section role="alert" class="notice discard-warning">
+    <p>Hay cambios sin guardar. ¿Quieres cerrar y descartarlos?</p>
+    <button #keepReview type="button" (click)="continueReview()">Seguir revisando</button>
+    <button type="button" (click)="discardAndClose()">Descartar cambios y cerrar</button>
+  </section>
+}
+<mat-dialog-content [attr.aria-busy]="loading() || saving()">
+  @if (loading()) { <p role="status">Cargando expediente y revisión…</p> }
+  @if (error()) { <p role="alert" class="notice">{{ error() }}</p> }
+  @if (conflict() || (!loading() && !context())) {
+    <button type="button" (click)="load()">Recargar expediente y revisión</button>
+    @if (conflict()) { <p>El borrador no se aplicará a otra versión automáticamente. Al recargar se conservará aparte para consultarlo.</p> }
+  }
+  @if (context(); as data) {
+    <h3>{{ data.titulo }}</h3>
+    <p>{{ data.contratante }} · {{ data.numeroExpediente }}</p>
+    <button type="button" (click)="openTender()">Ver expediente completo</button>
+    <app-risk-detail [risk]="data.riesgo" [showPrediction]="false" />
+    @if (!data.activo) { <p class="notice">El expediente está dado de baja. Se conserva el historial, pero no se pueden guardar decisiones sobre esta versión.</p> }
+    @if (!data.usuarioActual) { <p class="notice">Inicia sesión para registrar la revisión con tu identidad.</p> }
+    @if (!data.tieneResultados) { <p>Esta versión aún no contiene resultados: puedes revisarla, pero no alimentará el modelo posterior a la adjudicación.</p> }
+    @if (data.revision; as review) {
+      <p>Última decisión: <strong>{{ decisionLabel(review.requiereRevision) }}</strong>. {{ review.autor }} · {{ review.fechaRevisionUTC | date:'dd/MM/yyyy HH:mm' }} · Edición {{ review.numeroEdicion }}</p>
+    } @else { <p>La versión actual todavía no tiene revisión guardada.</p> }
+    @if (oldDraft(); as draft) {
+      <details class="notice"><summary>Borrador anterior sin guardar</summary>
+        <p>{{ decisionLabel(draft.decision) }}. Comprueba los datos nuevos antes de reutilizar estos comentarios.</p>
+        <textarea readonly rows="4" aria-label="Comentarios del borrador anterior" [value]="draft.comentarios"></textarea>
+      </details>
+    }
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <fieldset [disabled]="saving() || loading() || !data.activo || !data.usuarioActual">
+        <legend>Decisión humana</legend>
+        <p>La decisión prioriza revisión, no confirma ni descarta ilegalidades.</p>
+        <label for="review-decision">¿Requiere revisión adicional?</label>
+        <select id="review-decision" formControlName="decision">
+          <option [ngValue]="null">Pendiente / sin decisión (no genera etiqueta)</option>
+          <option [ngValue]="true">Sí, requiere revisión</option>
+          <option [ngValue]="false">No requiere revisión</option>
+        </select>
+        <label for="review-comments">Comentarios y justificación</label>
+        <textarea #commentsElement id="review-comments" formControlName="comentarios" rows="6" maxlength="8000" aria-describedby="review-help"></textarea>
+        <p id="review-help">Describe los datos consultados y el motivo de la decisión. Comentario obligatorio · {{ form.controls.comentarios.value.length }}/8000 caracteres.</p>
+        @if (form.controls.comentarios.invalid && form.controls.comentarios.touched) { <p role="alert">Escribe un comentario; los espacios en blanco no son suficientes.</p> }
+        <p>El servidor registra automáticamente tu usuario y la fecha. Solo una decisión explícita de sí o no puede generar una etiqueta de entrenamiento.</p>
+        <button type="submit" [disabled]="form.invalid || !form.dirty || saving() || loading() || conflict()">{{ saving() ? 'Guardando…' : 'Guardar revisión' }}</button>
+      </fieldset>
+    </form>
+    <details>
+      <summary>Historial de cambios ({{ data.historialTotal }})</summary>
+      @for (event of data.historial; track $index) {
+        <article class="history-event">
+          <p><strong>{{ decisionLabel(event.requiereRevision) }}</strong> · {{ event.mismaVersion ? 'Versión actual' : 'Versión anterior del expediente' }}</p>
+          <p>{{ event.autor }} · {{ event.fechaRevisionUTC | date:'dd/MM/yyyy HH:mm' }} · Edición {{ event.numeroEdicion }}</p>
+          <p class="comments">{{ event.comentarios }}</p>
+        </article>
+      } @empty { <p>No hay ediciones registradas desde esta pantalla.</p> }
+      @if (data.historialTotal > data.historial.length) { <p>Se muestran las últimas {{ data.historial.length }} ediciones. El historial completo se conserva en la base de datos.</p> }
+    </details>
+  }
+</mat-dialog-content>

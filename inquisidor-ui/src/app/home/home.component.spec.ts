@@ -58,4 +58,28 @@ describe('HomeComponent', () => {
     expect(component.show).toBe('main-published');
     expect(component.opened).toBeFalse();
   });
+
+  it('opens the review queue from the menu', () => {
+    const button = Array.from(fixture.nativeElement.querySelectorAll('button[mat-list-item]') as NodeListOf<HTMLButtonElement>)
+      .find(item => item.textContent?.includes('Revisar alertas'))!;
+    button.click();
+    fixture.detectChanges();
+    TestBed.inject(HttpTestingController).expectOne('api/inquisidor/getRiskReviewQueue')
+      .flush({ items: [], total: 0, pagina: 0, tamanoPagina: 25 });
+    fixture.detectChanges();
+    expect(component.show).toBe('risk-reviews');
+    expect(fixture.nativeElement.textContent).toContain('Revisión de licitaciones con alertas');
+  });
+  it('opens model management and requests its server-controlled state', () => {
+    const button = Array.from(fixture.nativeElement.querySelectorAll('button[mat-list-item]') as NodeListOf<HTMLButtonElement>)
+      .find(item => item.textContent?.includes('Modelo predictivo'))!;
+    button.click(); fixture.detectChanges();
+    const request = TestBed.inject(HttpTestingController).expectOne('api/inquisidor/mlStatus');
+    expect(request.request.body).toEqual({ incluirDatos: true });
+    request.flush({ puedeGestionar: false, motor: { disponible: false, detalle: 'No disponible' }, deshabilitado: false,
+      configuracion: { idActiva: null, numeroEdicion: 0 }, activa: null, ejecuciones: [], datos: null, politica: {}, versionPolitica: '1.0', auditoria: [] });
+    fixture.detectChanges();
+    expect(component.show).toBe('ml-model');
+    expect(fixture.nativeElement.querySelector('h1').textContent).toContain('IntegratedML');
+  });
 });

@@ -13,7 +13,9 @@ services:
     - ./iris/shared:/iris-shared
     environment:
     - ISC_DATA_DIRECTORY=/iris-shared/durable
-    command: --check-caps false --ISCAgent false --key /iris-shared/iris.key
+    - INQUISIDOR_RISK_ML_ADMINS=${INQUISIDOR_RISK_ML_ADMINS:-superuser}
+    - INQUISIDOR_RISK_ML_DISABLED=${INQUISIDOR_RISK_ML_DISABLED:-0}
+    command: --check-caps false --ISCAgent false --key /iris-shared/iris.key --after /opt/irisapp/bin/automl-durable.sh
 
   # web gateway container
   webgateway:

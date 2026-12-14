@@ -1,0 +1,17 @@
+:host { display:flex; flex-direction:column; max-height:95dvh; min-height:0; color:#1e2d45; }
+header { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding-right:1rem; border-bottom:1px solid #dce1ea; }
+h2 { font-size:1.2rem; margin:0; }
+h3, p, summary { overflow-wrap:anywhere; line-height:1.6; }
+mat-dialog-content { max-height:none; overflow:auto; padding:1rem; }
+button, select, textarea { font:inherit; min-height:44px; border:1px solid #9daac0; border-radius:.4rem; padding:.6rem; color:#164b8e; background:white; }
+button { cursor:pointer; margin:.25rem .4rem .25rem 0; }
+button:disabled { opacity:.6; cursor:default; }
+fieldset { min-width:0; border:1px solid #c1ccdc; border-radius:.5rem; padding:1rem; margin:1rem 0; }
+label { display:block; font-weight:600; margin:.8rem 0 .4rem; }
+select, textarea { box-sizing:border-box; width:100%; min-width:0; color:#1e2d45; }
+textarea { resize:vertical; }
+.notice { padding:1rem; background:#fff4dc; border-radius:.5rem; }
+.discard-warning { flex-shrink:0; margin:.5rem 1rem; }
+summary { min-height:44px; cursor:pointer; align-content:center; font-weight:600; }
+.history-event { padding:.5rem 0; border-top:1px solid #dce1ea; }
+.comments { white-space:pre-wrap; }

@@ -16,10 +16,12 @@ import { MainDashboardComponent } from '../main-dashboard/main-dashboard.compone
 import { StorageService } from '../services/storage.service';
 import { AuthService } from '../services/auth.service';
 import { MainPublishedComponent } from '../main-published/main-published.component';
+import { RiskReviewsComponent } from '../risk-reviews/risk-reviews.component';
+import { MLModelComponent } from '../ml-model/ml-model.component';
 
 @Component({
   selector: 'app-home',
-  imports: [MainListComponent, MainPublishedComponent, MainChartsComponent, ContratanteChartsComponent, MainDashboardComponent, MatSidenavModule, MatToolbarModule, MatIconModule, MatButtonModule, MatListModule],
+  imports: [MLModelComponent, RiskReviewsComponent, MainListComponent, MainPublishedComponent, MainChartsComponent, ContratanteChartsComponent, MainDashboardComponent, MatSidenavModule, MatToolbarModule, MatIconModule, MatButtonModule, MatListModule],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })

@@ -1,5 +1,2 @@
-sentence-transformers==2.7.0
-numpy
-pandas
-hf_xet
+# Dependency of the existing embedded-Python ZIP downloader in IRIS.
 requests

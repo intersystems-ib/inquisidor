@@ -1,0 +1,11 @@
+:host { display: block; min-width: 0; }
+.ml-screen { max-width: 75rem; margin: auto; padding: clamp(.75rem, 3vw, 2rem); overflow-wrap: anywhere; }
+h1 { font-size: clamp(1.35rem, 4vw, 2rem); } h2 { font-size: 1.25rem; } h3 { font-size: 1.1rem; }
+article { border: 1px solid #c9d2db; border-radius: .6rem; padding: clamp(.8rem, 3vw, 1.5rem); margin-block: 1rem; background: #fff; }
+.cohorts, .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+.metrics div { padding: .6rem; background: #f0f4f8; border-radius: .3rem; } dt { font-weight: 600; } dd { margin: .25rem 0 0; font-size: 1.3rem; }
+button { background: #194f73; color: white; border: 0; border-radius: .3rem; padding: .75rem 1rem; min-height: 44px; font: inherit; max-width: 100%; white-space: normal; }
+button:disabled { background: #e2e6e9; color: #53606a; } button:not(:disabled), summary { cursor: pointer; } button:focus-visible, summary:focus-visible { outline: 3px solid #db9700; outline-offset: 3px; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; } .error { color: #9c1920; } .identifier { font-family: monospace; }
+.table-scroll { overflow-x: auto; margin-block: 1rem; } table { width: 100%; border-collapse: collapse; } th, td { padding: .6rem; border: 1px solid #c9d2db; text-align: left; } caption { text-align: left; padding-bottom: .5rem; } li { margin-block: .4rem; } summary { padding-block: .75rem; }
+@media (max-width: 480px) { .actions button { width: 100%; } .ml-screen { padding: .5rem; } th, td { padding: .35rem; } }

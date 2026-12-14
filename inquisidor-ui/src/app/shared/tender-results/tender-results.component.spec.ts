@@ -2,14 +2,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { TenderResult } from './tender-result';
 import { TenderResultsComponent } from './tender-results.component';
+import { RiskSummary } from '../risk/risk';
 
 describe('TenderResultsComponent', () => {
   let fixture: ComponentFixture<TenderResultsComponent>;
   const rows: TenderResult[] = Array.from({ length: 8 }, (_, index) => ({
-    titulo: `Licitación ${index + 1}`, URL: 'https://example.com/licitacion',
+    idExpediente: `urn:test:${index}`, titulo: `Licitación ${index + 1}`, URL: 'https://example.com/licitacion',
     contratante: 'Ayuntamiento con un nombre largo', ganador: 'Empresa adjudicataria',
-    importe: [1000, 90, 120, 240, 340, 500, 700, 2000][index], similitud: 0.95,
-    actualizado: '2026-01-15', fechalimite: '2026-12-20', fecha: '2026-02-20', diferencia: -12
+    importe: [1000, 90, 120, 240, 340, 500, 700, 2000][index],
+    actualizado: '2026-01-15', fechalimite: '2026-12-20', fecha: '2026-02-20'
   }));
 
   beforeEach(async () => {
@@ -60,7 +61,7 @@ describe('TenderResultsComponent', () => {
     expect(card.textContent).toContain('Empresa adjudicataria');
     expect(card.textContent).toContain('20/02/2026');
     expect(card.textContent).toContain('1.000,00');
-    expect(card.textContent).toContain('-12 %');
+    expect(card.textContent).toContain('Ver lotes y resultados');
     expect(titles('th')).toContain('Adjudicatario');
   });
 
@@ -71,5 +72,31 @@ describe('TenderResultsComponent', () => {
     fixture.componentRef.setInput('searched', true);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toContain('No se han encontrado');
+  });
+
+  it('sorts review priority numerically with unknown scores last', () => {
+    const risk: RiskSummary = { puntuacion: 35, nivel: 'media', indicadoresActivados: 1,
+      cobertura: { evaluados: 5, aplicables: 6, faltantes: 1 }, versionReglas: '1.0' };
+    fixture.componentRef.setInput('rows', [rows[0], { ...rows[1], riesgo: risk },
+      { ...rows[2], riesgo: { ...risk, puntuacion: 70, nivel: 'alta' } }]);
+    fixture.componentInstance.sortFromSelect('riesgo:desc');
+    fixture.detectChanges();
+    expect(titles('.mobile-results h3')).toEqual(['Licitación 3', 'Licitación 2', 'Licitación 1']);
+    expect(titles('td.mat-column-titulo')).toEqual(titles('.mobile-results h3'));
+  });
+
+  it('filters only flagged entries and resets pagination for both presentations', () => {
+    const risk: RiskSummary = { puntuacion: 35, nivel: 'media', indicadoresActivados: 1,
+      cobertura: { evaluados: 5, aplicables: 6, faltantes: 1 }, versionReglas: '1.0' };
+    fixture.componentRef.setInput('rows', rows.map((row, i) => ({ ...row, riesgo: i === 7 ? risk : null })));
+    fixture.detectChanges();
+    fixture.componentInstance.changePage({ pageIndex: 1, pageSize: 6, length: 8 });
+    const checkbox = fixture.nativeElement.querySelector('.risk-filter input') as HTMLInputElement;
+    checkbox.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.pageIndex()).toBe(0);
+    expect(titles('.mobile-results h3')).toEqual(['Licitación 8']);
+    expect(titles('td.mat-column-titulo')).toEqual(titles('.mobile-results h3'));
+    expect(fixture.nativeElement.querySelector('.mat-mdc-paginator-range-label').textContent).toContain('1–1 de 1');
   });
 });

@@ -1,3 +1,4 @@
+@if (searchError) { <p role="alert">{{ searchError }}</p> }
 <form [formGroup]="formulario" (ngSubmit)="onSubmit()" class="formulario">
   <div class="form-row-horizontal">
     <mat-form-field class="field-25" appearance="outline">
@@ -100,7 +101,6 @@
           </div>
         }
 
-        <mat-checkbox [formControl]="busquedaVectorial" matTooltip="Búsqueda vectorial">Búsqueda vectorial</mat-checkbox>
         <button mat-raised-button color="primary" type="submit" [disabled]="formulario.invalid">
           Enviar
         </button>

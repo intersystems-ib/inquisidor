@@ -3,3 +3,8 @@ webgateway/shared/durable
 iris/shared/model
 iris/iris.key
 iris/shared/iris.key
+iris/shared/in/*.zip
+iris/shared/work
+__pycache__/
+*.py[cod]
+iris/tests/results/

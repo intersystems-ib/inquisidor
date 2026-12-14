@@ -7,7 +7,7 @@ Method OnProcessInput(pRequest As Inquisidor.Message.LicitacionRequest, pRespons
 {
     set tSC = $$$OK
 
-    $$$TRACE(pRequest.Message)        
+    $$$LOGINFO(pRequest.Message)
 
     Quit tSC
 }

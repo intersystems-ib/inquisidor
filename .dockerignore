@@ -1,0 +1,9 @@
+.git
+**/node_modules
+**/dist
+**/.angular
+**/__pycache__
+**/*.pyc
+iris/shared
+iris/tests/results
+webgateway/shared/durable

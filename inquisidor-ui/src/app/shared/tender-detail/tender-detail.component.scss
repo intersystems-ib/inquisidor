@@ -1,0 +1,26 @@
+:host { display:flex; flex-direction:column; min-height:0; max-height:90dvh; color:#1e2d45; }
+.detail-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; border-bottom:1px solid #dce1ea; padding-right:1rem; }
+h2 { font-size:1.2rem; margin:0; }
+button { min-height:44px; padding:.5rem .85rem; border:1px solid #9daac0; border-radius:.5rem; background:#fff; color:#164b8e; font:inherit; cursor:pointer; }
+mat-dialog-content { max-height:none; overflow:auto; padding:1.25rem; }
+.tender-title { font-size:1.2rem; line-height:1.5; }
+h3, h4, h5 { margin:1rem 0 .75rem; overflow-wrap:anywhere; }
+h4, h5 { font-size:1rem; }
+a { color:#164b8e; text-underline-offset:.2em; overflow-wrap:anywhere; }
+.summary { white-space:pre-line; overflow-wrap:anywhere; }
+.totals { font-weight:600; color:#164b8e; }
+.notice { padding:.85rem; border-left:3px solid #9e6d13; background:#fff7e6; line-height:1.6; }
+details { border:1px solid #dce1ea; border-radius:.65rem; padding:.85rem; margin:1rem 0; min-width:0; }
+summary { cursor:pointer; min-height:44px; align-content:center; font-weight:600; line-height:1.6; overflow-wrap:anywhere; }
+.lot { border-color:#a6bad6; }
+.award { padding:.85rem; margin:1rem 0; background:#f1f5fb; border-radius:.5rem; min-width:0; }
+.winner { background:white; padding:.65rem; margin:.65rem 0; border-radius:.5rem; }
+.publication { border-top:1px solid #dce1ea; padding:.5rem 0; }
+.source-link { display:inline-block; padding:.75rem .75rem .75rem 0; }
+@media(max-width:600px) {
+  :host { max-height:95dvh; }
+  mat-dialog-content { padding:.75rem; }
+  .detail-heading { padding-right:.5rem; }
+  h2 { padding:1rem; }
+  details, .award { padding:.65rem; }
+}
